@@ -1,0 +1,427 @@
+﻿@model RGMotors.ViewModels.FinalizarCompraViewModel
+
+@{
+    ViewData["Title"] = "Finalizar compra";
+}
+
+<nav class="rg-breadcrumb">
+    <a href="@Url.Action("Index", "Home")">Inicio</a>
+    <i class="bi bi-chevron-right"></i>
+    <a href="@Url.Action("Index", "Carrito")">Mi carrito</a>
+    <i class="bi bi-chevron-right"></i>
+    <span>Finalizar compra</span>
+</nav>
+
+<div class="rg-checkout-steps">
+
+    <a href="@Url.Action("Index", "Carrito")"
+       class="rg-checkout-step completed">
+        <span><i class="bi bi-check-lg"></i></span>
+        Carrito
+    </a>
+
+    <div class="rg-step-line completed"></div>
+
+    <div class="rg-checkout-step active">
+        <span>2</span>
+        Finalizar compra
+    </div>
+
+    <div class="rg-step-line"></div>
+
+    <div class="rg-checkout-step">
+        <span>3</span>
+        Confirmación
+    </div>
+
+</div>
+
+<div class="rg-cart-header">
+
+    <h1>Finalizar compra</h1>
+
+    <p class="text-muted">
+        Completa tus datos para registrar el pedido.
+    </p>
+
+</div>
+
+@Html.ValidationSummary(false, "", new
+{
+    @class = "text-danger mb-3"
+})
+
+<form method="post"
+      enctype="multipart/form-data"
+      action="@Url.Action("Finalizar", "Pedido")">
+
+    @Html.AntiForgeryToken()
+
+    <div class="row g-4">
+
+        <div class="col-lg-7">
+
+            <section class="rg-checkout-card">
+
+                <h4>
+                    <i class="bi bi-person me-2"></i>
+                    Datos del comprador
+                </h4>
+
+                <div class="mb-3">
+
+                    <label class="form-label" for="NombreComprador">
+                        Nombres o razón social *
+                    </label>
+
+                    <input type="text"
+                           id="NombreComprador"
+                           name="NombreComprador"
+                           value="@Model.NombreComprador"
+                           class="form-control"
+                           maxlength="150"
+                           required />
+
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <label class="form-label" for="Documento">
+                            DNI o RUC
+                        </label>
+
+                        <input type="text"
+                               id="Documento"
+                               name="Documento"
+                               value="@Model.Documento"
+                               class="form-control"
+                               maxlength="20" />
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label class="form-label" for="Telefono">
+                            Teléfono *
+                        </label>
+
+                        <input type="tel"
+                               id="Telefono"
+                               name="Telefono"
+                               value="@Model.Telefono"
+                               class="form-control"
+                               maxlength="30"
+                               required />
+
+                    </div>
+
+                    <div class="col-12">
+
+                        <label class="form-label" for="Correo">
+                            Correo electrónico *
+                        </label>
+
+                        <input type="email"
+                               id="Correo"
+                               name="Correo"
+                               value="@Model.Correo"
+                               class="form-control"
+                               maxlength="254"
+                               required />
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="rg-checkout-card">
+
+                <h4>
+                    <i class="bi bi-truck me-2"></i>
+                    Información de entrega
+                </h4>
+
+                @if (Model.Modalidad == "ENVIO")
+                {
+                    <div class="rg-delivery-option">
+
+                        <i class="bi bi-truck"></i>
+
+                        <div>
+                            <strong>Envío a domicilio</strong>
+
+                            <small>
+                                Entrega según las características
+                                de los productos seleccionados.
+                            </small>
+                        </div>
+
+                    </div>
+
+                    <div class="mt-3">
+
+                        <label class="form-label" for="Direccion">
+                            Dirección de entrega *
+                        </label>
+
+                        <textarea id="Direccion"
+                                  name="Direccion"
+                                  class="form-control"
+                                  rows="3"
+                                  maxlength="500"
+                                  required>@Model.Direccion</textarea>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="rg-delivery-option">
+
+                        <i class="bi bi-shop"></i>
+
+                        <div>
+                            <strong>Recojo en almacén</strong>
+
+                            <small>
+                                Nuestro equipo de Ventas coordinará
+                                la disponibilidad de tu pedido.
+                            </small>
+                        </div>
+
+                    </div>
+                }
+
+            </section>
+
+            <section class="rg-checkout-card">
+
+                <h4>
+                    <i class="bi bi-credit-card me-2"></i>
+                    Medio de pago
+                </h4>
+
+                <p class="text-muted small">
+                    Selecciona el medio de pago y adjunta
+                    el comprobante correspondiente.
+                </p>
+
+                <label class="rg-payment-option">
+
+                    <input type="radio"
+                           name="MedioPago"
+                           value="TRANSFERENCIA"
+                           class="form-check-input"
+                           checked="@(Model.MedioPago == "TRANSFERENCIA")"
+                           required />
+
+                    <i class="bi bi-bank"></i>
+
+                    <div>
+                        <strong>Transferencia bancaria</strong>
+                        <small>Pago mediante transferencia.</small>
+                    </div>
+
+                </label>
+
+                <label class="rg-payment-option">
+
+                    <input type="radio"
+                           name="MedioPago"
+                           value="YAPE"
+                           class="form-check-input"
+                           checked="@(Model.MedioPago == "YAPE")"
+                           required />
+
+                    <span class="rg-yape-logo">yape</span>
+
+                    <div>
+                        <strong>Yape</strong>
+                        <small>Pago mediante billetera digital.</small>
+                    </div>
+
+                </label>
+
+                <div class="alert alert-info small mt-3">
+
+                    Entorno de pruebas académicas.
+                    No realizar pagos reales.
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="form-label" for="NumeroOperacion">
+                        Número de operación
+                    </label>
+
+                    <input type="text"
+                           id="NumeroOperacion"
+                           name="NumeroOperacion"
+                           value="@Model.NumeroOperacion"
+                           class="form-control"
+                           maxlength="100" />
+
+                </div>
+
+                <label class="form-label" for="Comprobante">
+                    Comprobante de pago *
+                </label>
+
+                <div class="rg-upload-box">
+
+                    <i class="bi bi-cloud-arrow-up"></i>
+
+                    <p>Adjunta tu comprobante de pago</p>
+
+                    <input type="file"
+                           id="Comprobante"
+                           name="Comprobante"
+                           class="form-control"
+                           accept=".jpg,.jpeg,.png"
+                           required />
+
+                    <small class="text-muted">
+                        Formatos JPG o PNG.
+                        Tamaño máximo: 5 MB.
+                    </small>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <div class="col-lg-5">
+
+            <div class="rg-cart-summary">
+
+                <h4>Resumen de compra</h4>
+
+                <hr />
+
+                @foreach (var item in Model.Items)
+                {
+                    var imagen = item.Polos == 2
+                        ? "~/images/motor_weg_IE2_2polos.jpg"
+                        : item.Polos == 4
+                            ? "~/images/motor_weg_IE2_4polos.jpg"
+                            : item.ImagenUrl;
+
+                    <div class="rg-checkout-product">
+
+                        <div class="rg-checkout-image">
+
+                            @if (!string.IsNullOrWhiteSpace(imagen))
+                            {
+                                <img src="@Url.Content(imagen)"
+                                     alt="@item.Nombre" />
+                            }
+                            else
+                            {
+                                <i class="bi bi-box-seam"></i>
+                            }
+
+                        </div>
+
+                        <div class="flex-grow-1">
+
+                            <h6>@item.Nombre</h6>
+
+                            @if (item.Hp.HasValue)
+                            {
+                                <small>
+                                    @item.Hp.Value.ToString("0.###") HP |
+                                    Frame @item.Frame
+                                </small>
+
+                                <small>
+                                    Brida:
+                                    @(item.TipoBrida ?? "Sin brida")
+                                </small>
+                            }
+
+                            <small>
+                                Cantidad: @item.Cantidad
+                            </small>
+
+                            <small>
+                                Preparación:
+                                hasta @item.DiasPreparacion días
+                            </small>
+
+                            <strong class="rg-checkout-item-price">
+                                S/ @item.Subtotal.ToString("N2")
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <hr />
+                }
+
+                <div class="rg-summary-row">
+                    <span>Subtotal de productos</span>
+                    <strong>S/ @Model.Subtotal.ToString("N2")</strong>
+                </div>
+
+                <div class="rg-summary-row">
+                    <span>Transporte</span>
+                    <strong>S/ @Model.Envio.ToString("N2")</strong>
+                </div>
+
+                <hr />
+
+                <div class="rg-summary-total">
+
+                    <span>Total a pagar</span>
+
+                    <h2>S/ @Model.Total.ToString("N2")</h2>
+
+                </div>
+
+                <small class="text-muted">
+                    Precio de productos con IGV.
+                </small>
+
+                <button type="submit"
+                        class="btn btn-primary btn-lg w-100 mt-4">
+
+                    <i class="bi bi-check-circle me-2"></i>
+                    Registrar pedido
+
+                </button>
+
+                <div class="rg-cart-notice">
+
+                    <i class="bi bi-shield-check"></i>
+
+                    <p>
+                        Nuestro equipo de Ventas realizará
+                        la revisión técnica y verificará
+                        el comprobante antes de confirmar
+                        tu pedido.
+                    </p>
+
+                </div>
+
+                <hr />
+
+                <a href="@Url.Action("Index", "Carrito")"
+                   class="d-block text-center small">
+
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Volver al carrito
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</form>

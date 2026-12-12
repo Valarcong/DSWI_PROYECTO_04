@@ -1,18 +1,31 @@
 ﻿@model List<RGMotors.ViewModels.CarritoItemViewModel>
 
 @{
-    ViewData["Title"] = "Carrito de compras";
+    ViewData["Title"] = "Mi carrito";
 
     var subtotal = Model.Sum(p => p.Subtotal);
     var envio = Model.Sum(p => p.CostoEnvio);
     var total = Model.Sum(p => p.Total);
 }
 
-<h1 class="mb-4">Carrito de compras</h1>
+<nav class="rg-breadcrumb">
+    <a href="@Url.Action("Index", "Home")">Inicio</a>
+    <i class="bi bi-chevron-right"></i>
+    <span>Mi carrito</span>
+</nav>
+
+<div class="rg-cart-header">
+    <h1>Mi carrito de compras</h1>
+
+    <p class="text-muted">
+        Revisa los productos y configuraciones de tu pedido.
+    </p>
+</div>
 
 @if (TempData["Mensaje"] != null)
 {
     <div class="alert alert-success">
+        <i class="bi bi-check-circle me-2"></i>
         @TempData["Mensaje"]
     </div>
 }
@@ -26,14 +39,24 @@
 
 @if (Model.Count == 0)
 {
-    <div class="alert alert-info">
-        Tu carrito de compras está vacío.
-    </div>
+    <div class="rg-cart-empty">
 
-    <a href="@Url.Action("Index", "Home")"
-       class="btn btn-primary">
-        Ver productos
-    </a>
+        <i class="bi bi-cart3"></i>
+
+        <h2>Tu carrito está vacío</h2>
+
+        <p>
+            Explora nuestro catálogo y encuentra
+            los equipos que necesitas.
+        </p>
+
+        <a href="@Url.Action("Catalogo", "Home")"
+           class="btn btn-primary">
+            Explorar productos
+            <i class="bi bi-arrow-right ms-2"></i>
+        </a>
+
+    </div>
 }
 else
 {
@@ -43,147 +66,243 @@ else
 
             @foreach (var item in Model)
             {
-                <div class="card mb-3 shadow-sm">
-                    <div class="card-body">
+                var imagen = item.Polos == 2
+                    ? "~/images/motor_weg_IE2_2polos.jpg"
+                    : item.Polos == 4
+                        ? "~/images/motor_weg_IE2_4polos.jpg"
+                        : item.ImagenUrl;
 
-                        <h5>@item.Nombre</h5>
+                <article class="rg-cart-item">
 
-                        <p class="mb-1">
-                            Código: @item.CodigoMaterial
-                        </p>
+                    <div class="row g-4">
 
-                        @if (item.Hp.HasValue)
-                        {
-                            <p class="mb-1">
-                                Potencia: @item.Hp.Value.ToString("0.###") HP
-                            </p>
+                        <div class="col-sm-4">
 
-                            <p class="mb-1">
-                                Polos: @item.Polos
-                            </p>
+                            <div class="rg-cart-image">
 
-                            <p class="mb-1">
-                                Frame: @item.Frame
-                            </p>
+                                @if (!string.IsNullOrWhiteSpace(imagen))
+                                {
+                                    <img src="@Url.Content(imagen)"
+                                         alt="@item.Nombre" />
+                                }
+                                else
+                                {
+                                    <i class="bi bi-box-seam"></i>
+                                }
 
-                            <p class="mb-1">
-                                Brida: @(item.TipoBrida ?? "Sin brida")
-                            </p>
+                            </div>
 
-                            @if (item.IdBrida.HasValue)
+                        </div>
+
+                        <div class="col-sm-8">
+
+                            @if (item.Hp.HasValue)
                             {
-                                <p class="mb-1">
-                                    Rodamiento: @item.Rodamiento
-                                </p>
+                                <span class="rg-catalog-brand">
+                                    MOTORES ELÉCTRICOS
+                                </span>
                             }
-                        }
 
-                        <p class="mb-1">
-                            Cantidad: @item.Cantidad
-                        </p>
+                            <h4 class="rg-cart-product-name">
+                                @item.Nombre
+                            </h4>
 
-                        <p class="mb-1">
-                            Precio unitario:
-                            S/ @item.PrecioUnitario.ToString("N2")
-                        </p>
+                            <p class="text-muted small">
+                                Código: @item.CodigoMaterial
+                            </p>
 
-                        <p class="mb-1">
-                            Preparación: hasta @item.DiasPreparacion días
-                        </p>
+                            @if (item.Hp.HasValue)
+                            {
+                                <div class="rg-product-specs mb-3">
 
-                        <p class="mb-1">
-                            Entrega:
-                            @(item.ModalidadEntrega == "ENVIO"
-                                ? "Envío"
-                                : "Recojo en almacén")
-                        </p>
+                                    <span>
+                                        @item.Hp.Value.ToString("0.###") HP
+                                    </span>
 
-                        <hr />
+                                    <span>
+                                        @item.Polos polos
+                                    </span>
 
-                        <div class="d-flex justify-content-between
-                            align-items-center">
+                                    <span>
+                                        Frame @item.Frame
+                                    </span>
 
-                            <strong>
-                                S/ @item.Subtotal.ToString("N2")
-                            </strong>
+                                </div>
 
-                            <form method="post"
-                                  action="@Url.Action("Eliminar", "Carrito")">
+                                <div class="rg-cart-characteristics">
 
-                                @Html.AntiForgeryToken()
+                                    <p>
+                                        Brida:
+                                        <strong>
+                                            @(item.TipoBrida ?? "Sin brida")
+                                        </strong>
+                                    </p>
 
-                                <input type="hidden"
-                                       name="idItem"
-                                       value="@item.IdItem" />
+                                    @if (item.IdBrida.HasValue)
+                                    {
+                                        <p>
+                                            Rodamiento:
+                                            <strong>
+                                                @item.Rodamiento
+                                            </strong>
+                                        </p>
+                                    }
 
-                                <button type="submit"
-                                        class="btn btn-outline-danger btn-sm">
-                                    Eliminar
-                                </button>
+                                </div>
+                            }
 
-                            </form>
+                            <div class="rg-cart-characteristics">
+
+                                <p>
+                                    Cantidad:
+                                    <strong>@item.Cantidad</strong>
+                                </p>
+
+                                <p>
+                                    Precio unitario:
+                                    <strong>
+                                        S/ @item.PrecioUnitario.ToString("N2")
+                                    </strong>
+                                </p>
+
+                            </div>
 
                         </div>
 
                     </div>
-                </div>
+
+                    <div class="rg-cart-delivery">
+
+                        <div>
+                            <i class="bi bi-clock me-2"></i>
+
+                            Preparación:
+                            hasta @item.DiasPreparacion días
+                        </div>
+
+                        <div>
+                            <i class="bi bi-truck me-2"></i>
+
+                            @(item.ModalidadEntrega == "ENVIO"
+                                ? "Envío a domicilio"
+                                : "Recojo en almacén")
+                        </div>
+
+                    </div>
+
+                    <div class="rg-cart-item-bottom">
+
+                        <form method="post"
+                              action="@Url.Action("Eliminar", "Carrito")">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="idItem"
+                                   value="@item.IdItem" />
+
+                            <button type="submit"
+                                    class="rg-cart-remove">
+
+                                <i class="bi bi-trash3 me-1"></i>
+                                Eliminar
+
+                            </button>
+
+                        </form>
+
+                        <div class="rg-cart-item-price">
+                            S/ @item.Subtotal.ToString("N2")
+                        </div>
+
+                    </div>
+
+                </article>
             }
 
-            <a href="@Url.Action("Index", "Home")"
-               class="btn btn-outline-primary">
+            <a href="@Url.Action("Catalogo", "Home")"
+               class="btn btn-outline-primary mt-2">
+
+                <i class="bi bi-arrow-left me-2"></i>
                 Seguir comprando
+
             </a>
 
         </div>
 
         <div class="col-lg-4">
 
-            <div class="card shadow-sm">
-                <div class="card-body">
+            <div class="rg-cart-summary">
 
-                    <h5>Resumen del pedido</h5>
+                <h4>Resumen del pedido</h4>
 
-                    <hr />
+                <hr />
 
-                    <div class="d-flex justify-content-between mb-2">
-                        <span>Unidades</span>
-                        <strong>@Model.Sum(p => p.Cantidad)</strong>
-                    </div>
+                <div class="rg-summary-row">
+                    <span>Unidades</span>
+                    <strong>@Model.Sum(p => p.Cantidad)</strong>
+                </div>
 
-                    <div class="d-flex justify-content-between mb-2">
-                        <span>Subtotal</span>
-                        <strong>S/ @subtotal.ToString("N2")</strong>
-                    </div>
+                <div class="rg-summary-row">
+                    <span>Subtotal de productos</span>
+                    <strong>S/ @subtotal.ToString("N2")</strong>
+                </div>
 
-                    <div class="d-flex justify-content-between mb-2">
-                        <span>Transporte</span>
-                        <strong>S/ @envio.ToString("N2")</strong>
-                    </div>
+                <div class="rg-summary-row">
+                    <span>Transporte</span>
+                    <strong>S/ @envio.ToString("N2")</strong>
+                </div>
 
-                    <hr />
+                <hr />
 
-                    <p class="text-muted mb-1">Total estimado</p>
+                <div class="rg-summary-total">
 
-                    <h3>S/ @total.ToString("N2")</h3>
+                    <span>Total estimado</span>
 
-                    <small class="text-muted">
-                        Precio de productos con IGV.
-                    </small>
-
-                    <form method="post"
-                          action="@Url.Action("Vaciar", "Carrito")"
-                          class="mt-3">
-
-                        @Html.AntiForgeryToken()
-
-                        <button type="submit"
-                                class="btn btn-outline-danger w-100">
-                            Vaciar carrito
-                        </button>
-
-                    </form>
+                    <h2>S/ @total.ToString("N2")</h2>
 
                 </div>
+
+                <small class="text-muted">
+                    Precio de productos con IGV.
+                </small>
+
+                <a href="@Url.Action("Finalizar", "Pedido")"
+                   class="btn btn-primary w-100 mt-4">
+
+                    Continuar con la compra
+                    <i class="bi bi-arrow-right ms-1"></i>
+
+                </a>
+
+                <div class="rg-cart-notice">
+
+                    <i class="bi bi-shield-check"></i>
+
+                    <p>
+                        Tu pedido estará sujeto a revisión
+                        técnica y validación del pago.
+                    </p>
+
+                </div>
+
+                <hr />
+
+                <form method="post"
+                      action="@Url.Action("Vaciar", "Carrito")"
+                      class="text-center">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            class="rg-cart-remove">
+
+                        Vaciar carrito
+
+                    </button>
+
+                </form>
+
             </div>
 
         </div>

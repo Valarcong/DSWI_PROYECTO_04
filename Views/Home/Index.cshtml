@@ -1,164 +1,120 @@
-﻿@model List<RGMotors.ViewModels.FamiliaCatalogoViewModel>
-
-@{
+﻿@{
     ViewData["Title"] = "Inicio";
-
-    var categorias = ViewBag.Categorias as List<string>
-        ?? new List<string>();
-
-    string categoriaActual = ViewBag.Categoria ?? "";
 }
 
-<h1 class="mb-3">Catálogo de productos</h1>
+<section class="rg-home-hero">
 
-<p class="text-muted">
-    Equipos electromecánicos para el sector industrial.
-</p>
+    <div class="container">
 
-<form method="get"
-      action="@Url.Action("Index", "Home")"
-      class="row g-3 mb-4">
+        <div class="row align-items-center g-4">
 
-    <div class="col-md-5">
-        <label class="form-label">Buscar producto</label>
+            <div class="col-lg-6">
 
-        <input type="text"
-               name="buscar"
-               class="form-control"
-               placeholder="Nombre o código del producto"
-               value="@ViewBag.Buscar" />
-    </div>
+                <span class="rg-hero-label">
+                    EQUIPOS PARA TU INDUSTRIA
+                </span>
 
-    <div class="col-md-4">
-        <label class="form-label">Categoría</label>
+                <h1>
+                    Potencia y confiabilidad para tu industria
+                </h1>
 
-        <select name="categoria" class="form-select">
+                <p>
+                    Encuentra equipos industriales y electromecánicos
+                    para diferentes aplicaciones y configura la solución
+                    adecuada para tu operación.
+                </p>
 
-            <option value="">Todas las categorías</option>
+                <a href="@Url.Action("Catalogo", "Home")"
+                   class="btn rg-btn-orange">
 
-            @foreach (var categoria in categorias)
-            {
-                <option value="@categoria"
-                        selected="@(categoria == categoriaActual)">
-                    @categoria
-                </option>
-            }
+                    Explorar productos
+                    <i class="bi bi-arrow-right ms-2"></i>
 
-        </select>
-    </div>
+                </a>
 
-    <div class="col-md-3 d-flex align-items-end gap-2">
+            </div>
 
-        <button type="submit" class="btn btn-primary">
-            Buscar
-        </button>
+            <div class="col-lg-6 text-center">
 
-        <a href="@Url.Action("Index", "Home")"
-           class="btn btn-outline-secondary">
-            Limpiar
-        </a>
-
-    </div>
-
-</form>
-
-<p>Productos encontrados: @Model.Count</p>
-
-@if (Model.Count == 0)
-{
-    <div class="alert alert-warning">
-        No se encontraron productos.
-    </div>
-}
-
-<div class="row g-4">
-
-    @foreach (var producto in Model)
-    {
-        <div class="col-md-4 col-lg-3">
-
-            <div class="card h-100 shadow-sm">
-
-                @if (!string.IsNullOrWhiteSpace(producto.ImagenUrl))
-                {
-                    <img src="@producto.ImagenUrl"
-                         class="card-img-top"
-                         alt="@producto.Nombre"
-                         style="height: 220px; object-fit: contain;" />
-                }
-
-                <div class="card-body">
-
-                    <small class="text-muted">
-                        @producto.Marca
-                    </small>
-
-                    <h5 class="card-title mt-2">
-                        @producto.Nombre
-                    </h5>
-
-                    <p>@producto.Categoria</p>
-
-                    @if (producto.Polos.HasValue)
-                    {
-                        <p class="mb-1">
-                            Polos: @producto.Polos
-                        </p>
-
-                        <p class="mb-1">
-                            @producto.CantidadVariantes configuraciones
-                        </p>
-
-                        <p class="text-muted small">
-                            Selección de potencia, Frame y brida.
-                        </p>
-
-                        <small class="text-muted">
-                            Precio desde
-                        </small>
-                    }
-
-                    <h5>
-                        S/ @(producto.PrecioDesde?.ToString("N2")
-                                                    ?? "Por confirmar")
-                    </h5>
-
-                    <small class="text-muted">
-                        Incluye IGV
-                    </small>
-
-                    <div class="mt-3">
-
-                        @if (producto.Disponible)
-                        {
-                            <span class="badge bg-success">
-                                Disponible
-                            </span>
-                        }
-                        else
-                        {
-                            <span class="badge bg-secondary">
-                                Sin stock
-                            </span>
-                        }
-                        @if (producto.Polos.HasValue)
-                        {
-                            <div class="mt-3">
-                                <a href="@Url.Action("Configurar", "Home",
-                                             new { id = producto.IdProducto })"
-                                   class="btn btn-primary w-100">
-                                    Configurar motor
-                                </a>
-                            </div>
-                        }
-
-                    </div>
-
-                </div>
+                <img src="@Url.Content("~/images/RGLogoBlanco_nofondo.png")"
+                     class="rg-hero-logo"
+                     alt="R&G Motor" />
 
             </div>
 
         </div>
-    }
 
-</div>
+    </div>
+
+</section>
+
+<section class="rg-home-categories">
+
+    <div class="container">
+
+        <div class="text-center mb-5">
+
+            <h2>Explora nuestras categorías</h2>
+
+            <p class="text-muted">
+                Encuentra los equipos que necesitas para tu industria.
+            </p>
+
+        </div>
+
+        <div class="row g-4 justify-content-center">
+
+            <div class="col-md-6 col-lg-4">
+
+                <a href="@Url.Action("Catalogo", "Home",
+                         new { categoria = "Motores eléctricos" })"
+                   class="rg-category-tile">
+
+                    <div class="rg-category-image">
+
+                        <img src="@Url.Content("~/images/motor_weg_IE2_2polos.jpg")"
+                             alt="Motores eléctricos" />
+
+                    </div>
+
+                    <div class="rg-category-name">
+
+                        <h4>Motores eléctricos</h4>
+
+                        <i class="bi bi-arrow-right"></i>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+
+                <a href="@Url.Action("Catalogo", "Home",
+                         new { categoria = "Válvulas" })"
+                   class="rg-category-tile">
+
+                    <div class="rg-category-image">
+
+                        <i class="bi bi-tools rg-category-placeholder"></i>
+
+                    </div>
+
+                    <div class="rg-category-name">
+
+                        <h4>Válvulas</h4>
+
+                        <i class="bi bi-arrow-right"></i>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>

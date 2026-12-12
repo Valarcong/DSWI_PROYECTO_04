@@ -5,6 +5,10 @@
 
     var motor = Model.First();
 
+    var imagen = motor.Polos == 2
+        ? "~/images/motor_weg_IE2_2polos.jpg"
+        : "~/images/motor_weg_IE2_4polos.jpg";
+
     var variantes = Model.Select(p => new
     {
         id = p.IdProducto,
@@ -20,611 +24,178 @@
     }).ToList();
 }
 
-<a href="@Url.Action("Index", "Home")"
-   class="btn btn-outline-secondary mb-4">
-    Volver al catálogo
-</a>
+<nav class="rg-breadcrumb" aria-label="Ruta de navegación">
+    <a href="@Url.Action("Index", "Home")">Inicio</a>
+    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    <a href="@Url.Action("Catalogo", "Home")">Catálogo</a>
+    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    <a href="@Url.Action("Catalogo", "Home", new { categoria = "Motores eléctricos" })">Motores eléctricos</a>
+    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    <span>WEG W22 IE2 - @motor.Polos polos</span>
+</nav>
 
-<div class="row g-4">
+<div class="row g-5 rg-product-detail">
+    <div class="col-lg-6">
+        <div class="rg-detail-image">
+            <img src="@Url.Content(imagen)"
+                 alt="Motor WEG W22 IE2 - @motor.Polos polos" />
+        </div>
+        <p class="text-muted small text-center mt-2">Imagen referencial del producto.</p>
 
-    <div class="col-md-6">
-        <div class="card h-100">
-            <div class="card-body">
+        <div class="rg-detail-description">
+            <h4>Descripción del producto</h4>
+            <p>
+                Motor eléctrico WEG de la serie W22 IE2, orientado a aplicaciones industriales.
+                Selecciona la potencia, Frame y tipo de brida según los requerimientos de tu operación.
+            </p>
+        </div>
 
-                <small class="text-muted">@motor.Marca</small>
-
-                <h2 class="mt-2">
-                    Motor WEG W22 IE2 - @motor.Polos polos
-                </h2>
-
-                <p class="text-muted">
-                    Motor eléctrico de uso industrial.
-                </p>
-
-                <hr />
-
-                <h5>Características seleccionadas</h5>
-
-                <p>Marca: @motor.Marca</p>
-                <p>Polos: @motor.Polos</p>
-
-                <p>
-                    Potencia:
-                    <strong id="detalleHp">-</strong>
-                </p>
-
-                <p>
-                    Frame:
-                    <strong id="detalleFrame">-</strong>
-                </p>
-
-                <p>
-                    Código de material:
-                    <strong id="detalleCodigo">-</strong>
-                </p>
-
-                <p>
-                    Brida seleccionada:
-                    <strong id="detalleBrida">Sin brida</strong>
-                </p>
-
-                <p>
-                    Rodamiento:
-                    <strong id="detalleRodamiento">-</strong>
-                </p>
-
-                <p>
-                    Cantidad:
-                    <strong id="detalleCantidad">1</strong>
-                </p>
-
-                <p>
-                    Modalidad de entrega:
-                    <strong id="detalleEntrega">
-                        Recojo en almacén
-                    </strong>
-                </p>
-
-            </div>
+        <div class="rg-detail-specifications">
+            <h4>Especificaciones técnicas</h4>
+            <table class="table rg-spec-table">
+                <tbody>
+                    <tr><td>Marca</td><td>@motor.Marca</td></tr>
+                    <tr><td>Serie</td><td>W22 IE2</td></tr>
+                    <tr><td>Número de polos</td><td>@motor.Polos</td></tr>
+                    <tr><td>Potencia</td><td id="detalleHp">-</td></tr>
+                    <tr><td>Frame</td><td id="detalleFrame">-</td></tr>
+                    <tr><td>Código de material</td><td id="detalleCodigo">-</td></tr>
+                    <tr><td>Tipo de brida</td><td id="detalleBrida">Sin brida</td></tr>
+                    <tr><td>Rodamiento de la brida</td><td id="detalleRodamiento">-</td></tr>
+                    <tr><td>Cantidad seleccionada</td><td id="detalleCantidad">1</td></tr>
+                    <tr><td>Modalidad de entrega</td><td id="detalleEntrega">Recojo en almacén</td></tr>
+                </tbody>
+            </table>
         </div>
     </div>
 
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-body">
+    <div class="col-lg-6">
+        <div class="rg-detail-info">
+            <span class="rg-detail-brand">@motor.Marca | Motores eléctricos</span>
+            <h1 class="rg-detail-title">Motor WEG W22 IE2 - @motor.Polos polos</h1>
+            <p class="text-muted">Personaliza tu motor seleccionando las características que necesitas.</p>
 
-                <h4>Configura tu motor</h4>
+            <div class="rg-detail-price">
+                <small>Precio unitario configurado</small>
+                <h2 id="precioUnitario">S/ 0.00</h2>
+                <small class="text-muted">Incluye IGV</small>
+            </div>
 
-                <div class="mb-3">
-                    <label class="form-label">
-                        Número de polos
-                    </label>
+            <div class="mt-3">
+                <span id="disponibilidad" class="badge bg-secondary">Sin stock</span>
+            </div>
 
-                    <input type="text"
-                           class="form-control"
-                           value="@motor.Polos polos"
-                           readonly />
+            <hr class="my-4" />
+            <h5 class="rg-config-heading">1. Configura tu motor</h5>
+
+            <div class="mb-3">
+                <label class="form-label" for="polosMotor">Número de polos</label>
+                <input type="text" id="polosMotor" class="form-control" value="@motor.Polos polos" readonly />
+            </div>
+
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label class="form-label" for="hp">Potencia (HP)</label>
+                    <select id="hp" class="form-select"></select>
                 </div>
-
-                <div class="mb-3">
-                    <label class="form-label">
-                        Potencia (HP)
-                    </label>
-
-                    <select id="hp"
-                            class="form-select">
-                    </select>
+                <div class="col-sm-6">
+                    <label class="form-label" for="frame">Frame</label>
+                    <select id="frame" class="form-select"></select>
                 </div>
+            </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Frame</label>
+            <hr class="my-4" />
+            <h5 class="rg-config-heading">2. Personaliza el montaje</h5>
 
-                    <select id="frame"
-                            class="form-select">
-                    </select>
+            <div class="mb-3">
+                <label class="form-label" for="brida">Tipo de brida</label>
+                <select id="brida" class="form-select">
+                    <option value="0">Sin brida</option>
+                </select>
+                <small id="mensajeBrida" class="text-muted"></small>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="rodamiento">Rodamiento de la brida</label>
+                <input type="text" id="rodamiento" class="form-control" value="-" readonly />
+            </div>
+
+            <hr class="my-4" />
+            <h5 class="rg-config-heading">3. Cantidad y entrega</h5>
+
+            <div class="mb-3">
+                <label class="form-label" for="cantidad">Cantidad</label>
+                <input type="number" id="cantidad" class="form-control rg-quantity" min="1" step="1" value="1" />
+                <small id="mensajeStock" class="text-muted"></small>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label" for="entrega">Modalidad de entrega</label>
+                <select id="entrega" class="form-select">
+                    <option value="RECOJO">Recojo en almacén</option>
+                </select>
+                <small id="mensajeEntrega" class="text-muted"></small>
+            </div>
+
+            <div class="rg-preparation">
+                <i class="bi bi-clock" aria-hidden="true"></i>
+                <div>
+                    <small>Tiempo de preparación</small>
+                    <strong id="tiempoPreparacion">-</strong>
                 </div>
+            </div>
 
-                <div class="mb-3">
-                    <label class="form-label">
-                        Tipo de brida
-                    </label>
-
-                    <select id="brida" class="form-select">
-                        <option value="0">Sin brida</option>
-                    </select>
-
-                    <small id="mensajeBrida"
-                           class="text-muted">
-                    </small>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">
-                        Rodamiento de la brida
-                    </label>
-
-                    <input type="text"
-                           id="rodamiento"
-                           class="form-control"
-                           value="-"
-                           readonly />
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Cantidad</label>
-
-                    <input type="number"
-                           id="cantidad"
-                           class="form-control"
-                           min="1"
-                           step="1"
-                           value="1" />
-
-                    <small id="mensajeStock"
-                           class="text-muted">
-                    </small>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">
-                        Modalidad de entrega
-                    </label>
-
-                    <select id="entrega" class="form-select">
-                        <option value="RECOJO">
-                            Recojo en almacén
-                        </option>
-                    </select>
-
-                    <small id="mensajeEntrega"
-                           class="text-muted">
-                    </small>
-                </div>
-
-                <hr />
-
-                <div class="d-flex justify-content-between mb-2">
+            <div class="rg-order-summary">
+                <h5>Resumen de tu configuración</h5>
+                <div class="rg-summary-row">
                     <span>Precio unitario del motor</span>
                     <strong id="precioMotor">S/ 0.00</strong>
                 </div>
-
-                <div class="d-flex justify-content-between mb-2">
+                <div class="rg-summary-row">
                     <span>Precio unitario de la brida</span>
                     <strong id="precioBrida">S/ 0.00</strong>
                 </div>
-
-                <div class="d-flex justify-content-between mb-2">
-                    <span>Precio unitario configurado</span>
-                    <strong id="precioUnitario">S/ 0.00</strong>
-                </div>
-
-                <div class="d-flex justify-content-between mb-2">
+                <div class="rg-summary-row">
                     <span>Subtotal de productos</span>
                     <strong id="subtotal">S/ 0.00</strong>
                 </div>
-
-                <div class="d-flex justify-content-between mb-2">
+                <div class="rg-summary-row">
                     <span>Costo de transporte</span>
                     <strong id="precioEnvio">S/ 0.00</strong>
                 </div>
-
-                <div class="d-flex justify-content-between mb-2">
-                    <span>Tiempo de preparación</span>
-                    <strong id="tiempoPreparacion">-</strong>
-                </div>
-
                 <hr />
-
-                <p class="text-muted mb-1">
-                    Importe total estimado
-                </p>
-
-                <h2 id="precioTotal">S/ 0.00</h2>
-
-                <small class="text-muted">
-                    Precio de productos con IGV.
-                </small>
-
-                <div class="mt-3">
-                    <span id="disponibilidad"
-                          class="badge bg-secondary">
-                        Sin stock
-                    </span>
+                <div class="rg-summary-total">
+                    <span>Importe total estimado</span>
+                    <h2 id="precioTotal">S/ 0.00</h2>
                 </div>
+                <small class="text-muted">Precio de productos con IGV.</small>
+            </div>
 
-                <p class="text-muted small mt-3">
-                    La configuración está sujeta a revisión
-                    técnica por el personal de Ventas.
-                </p>
+            <form id="formCarrito" method="post" action="@Url.Action("Agregar", "Carrito")" class="mt-4">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="idProducto" id="carritoProducto" />
+                <input type="hidden" name="idBrida" id="carritoBrida" />
+                <input type="hidden" name="cantidad" id="carritoCantidad" />
+                <input type="hidden" name="modalidad" id="carritoModalidad" />
+                <button type="submit" id="btnAgregar" class="btn btn-primary btn-lg w-100" disabled>
+                    <i class="bi bi-cart-plus me-2" aria-hidden="true"></i>
+                    Agregar al carrito
+                </button>
+            </form>
 
-                <form id="formCarrito"
-                      method="post"
-                      action="@Url.Action("Agregar", "Carrito")"
-                      class="mt-3">
-
-                    @Html.AntiForgeryToken()
-
-                    <input type="hidden"
-                           name="idProducto"
-                           id="carritoProducto" />
-
-                    <input type="hidden"
-                           name="idBrida"
-                           id="carritoBrida" />
-
-                    <input type="hidden"
-                           name="cantidad"
-                           id="carritoCantidad" />
-
-                    <input type="hidden"
-                           name="modalidad"
-                           id="carritoModalidad" />
-
-                    <button type="submit"
-                            id="btnAgregar"
-                            class="btn btn-primary btn-lg w-100"
-                            disabled>
-                        Agregar al carrito
-                    </button>
-
-                </form>
-
+            <div class="rg-purchase-notice">
+                <i class="bi bi-shield-check" aria-hidden="true"></i>
+                <p>La configuración será revisada por nuestro personal de Ventas antes de confirmar el pedido.</p>
             </div>
         </div>
     </div>
-
 </div>
 
+<div id="rg-configuracion"
+     data-variantes="@System.Text.Json.JsonSerializer.Serialize(variantes)"
+     data-url-bridas="@Url.Action("ObtenerBridas", "Home")"
+     hidden></div>
+
 @section Scripts {
-
-    <script>
-
-        const variantes = @Html.Raw(
-                    System.Text.Json.JsonSerializer.Serialize(variantes)
-                    );
-
-        let bridasDisponibles = [];
-        let solicitudBridas = null;
-
-        function formatoPrecio(precio) {
-
-            if (precio == null) {
-                return "Por confirmar";
-            }
-
-            return "S/ " + Number(precio).toLocaleString(
-                "en-US",
-                {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                }
-            );
-        }
-
-        function cargarPotencias() {
-
-            const potencias = [...new Set(
-                variantes.map(v => v.hp)
-            )].sort((a, b) => a - b);
-
-            $("#hp").empty();
-
-            potencias.forEach(hp => {
-                $("#hp").append(
-                    $("<option>").val(hp).text(hp + " HP")
-                );
-            });
-
-            cargarFrames();
-        }
-
-        function cargarFrames() {
-
-            const hp = Number($("#hp").val());
-
-            const disponibles = variantes.filter(
-                v => v.hp === hp
-            );
-
-            $("#frame").empty();
-
-            disponibles.forEach(v => {
-
-                const repetido = disponibles.filter(
-                    x => x.frame === v.frame
-                ).length > 1;
-
-                const texto = repetido
-                    ? v.frame + " - " + (v.codigo || v.id)
-                    : v.frame;
-
-                $("#frame").append(
-                    $("<option>").val(v.id).text(texto)
-                );
-            });
-
-            actualizarMotor();
-        }
-
-        function obtenerMotor() {
-
-            const id = Number($("#frame").val());
-
-            return variantes.find(v => v.id === id);
-        }
-
-        function actualizarMotor() {
-
-            const motor = obtenerMotor();
-
-            if (!motor) return;
-
-            $("#detalleHp").text(motor.hp + " HP");
-            $("#detalleFrame").text(motor.frame);
-            $("#detalleCodigo").text(motor.codigo || "-");
-
-            cargarEntregas(motor);
-            cargarBridas(motor.id);
-        }
-
-        function cargarEntregas(motor) {
-
-            $("#entrega").empty().append(
-                $("<option>")
-                    .val("RECOJO")
-                    .text("Recojo en almacén")
-            );
-
-            const permiteEnvio =
-                motor.hp < 100 &&
-                motor.permiteEnvio === true &&
-                motor.tarifaEnvio != null;
-
-            if (permiteEnvio) {
-
-                $("#entrega").append(
-                    $("<option>")
-                        .val("ENVIO")
-                        .text(
-                            "Envío (+" +
-                            formatoPrecio(motor.tarifaEnvio) +
-                            " por unidad)"
-                        )
-                );
-
-                $("#mensajeEntrega").text(
-                    "Transporte disponible según Frame."
-                );
-
-            } else {
-
-                $("#mensajeEntrega").text(
-                    "Solo recojo en almacén. " +
-                    "Transporte sujeto a coordinación interna."
-                );
-            }
-        }
-
-        function cargarBridas(idMotor) {
-
-            if (solicitudBridas) {
-                solicitudBridas.abort();
-            }
-
-            bridasDisponibles = [];
-
-            $("#brida")
-                .empty()
-                .append(
-                    $("<option>").val(0).text("Sin brida")
-                )
-                .prop("disabled", true);
-
-            $("#mensajeBrida").text(
-                "Consultando bridas compatibles..."
-            );
-
-            actualizarPrecio();
-
-            solicitudBridas = $.ajax({
-
-                url: '@Url.Action("ObtenerBridas", "Home")',
-
-                type: "GET",
-
-                data: {
-                    idMotor: idMotor
-                },
-
-                success: function(data) {
-
-                    if (obtenerMotor()?.id !== idMotor) return;
-
-                    bridasDisponibles = data;
-
-                    data.forEach(b => {
-
-                        const texto =
-                            "Brida " + b.tipo +
-                            " - Frame " + b.frame +
-                            " (+" + formatoPrecio(b.precio) + ")";
-
-                        $("#brida").append(
-                            $("<option>")
-                                .val(b.id)
-                                .text(texto)
-                        );
-                    });
-
-                    $("#brida").prop("disabled", false);
-
-                    $("#mensajeBrida").text(
-                        data.length === 0
-                            ? "No existen bridas compatibles registradas."
-                            : data.length + " bridas compatibles."
-                    );
-
-                    actualizarPrecio();
-                },
-
-                error: function(xhr, estado) {
-
-                    if (estado === "abort") return;
-
-                    $("#mensajeBrida").text(
-                        "No se pudieron consultar las bridas."
-                    );
-
-                    $("#brida").prop("disabled", false);
-                }
-            });
-        }
-
-        function actualizarPrecio() {
-
-            const motor = obtenerMotor();
-
-            if (!motor) return;
-
-            const cantidad = Number($("#cantidad").val());
-
-            const cantidadValida =
-                Number.isSafeInteger(cantidad) &&
-                cantidad >= 1;
-
-            const idBrida = Number($("#brida").val());
-
-            const brida = bridasDisponibles.find(
-                b => b.id === idBrida
-            );
-
-            const entrega = $("#entrega").val();
-
-            const precioMotor = motor.precio;
-            const precioBrida = brida ? brida.precio : 0;
-
-            const precioUnitario =
-                precioMotor == null || precioBrida == null
-                    ? null
-                    : (
-                        Math.round(Number(precioMotor) * 100) +
-                        Math.round(Number(precioBrida) * 100)
-                    ) / 100;
-
-            const tarifaEnvio = entrega === "ENVIO"
-                ? Number(motor.tarifaEnvio)
-                : 0;
-
-            const subtotal =
-                precioUnitario == null || !cantidadValida
-                    ? null
-                    : precioUnitario * cantidad;
-
-            const costoEnvio = cantidadValida
-                ? tarifaEnvio * cantidad
-                : null;
-
-            const total = subtotal == null || costoEnvio == null
-                ? null
-                : subtotal + costoEnvio;
-
-            $("#precioMotor").text(formatoPrecio(precioMotor));
-            $("#precioBrida").text(formatoPrecio(precioBrida));
-            $("#precioUnitario").text(formatoPrecio(precioUnitario));
-            $("#subtotal").text(formatoPrecio(subtotal));
-            $("#precioEnvio").text(formatoPrecio(costoEnvio));
-            $("#precioTotal").text(formatoPrecio(total));
-
-            $("#rodamiento").val(
-                brida ? brida.rodamiento : "-"
-            );
-
-            $("#detalleRodamiento").text(
-                brida ? brida.rodamiento : "-"
-            );
-
-            $("#detalleBrida").text(
-                brida ? "Brida " + brida.tipo : "Sin brida"
-            );
-
-            $("#detalleCantidad").text(
-                cantidadValida ? cantidad : "-"
-            );
-
-            $("#detalleEntrega").text(
-                entrega === "ENVIO"
-                    ? "Envío"
-                    : "Recojo en almacén"
-            );
-
-            const dias = brida
-                ? motor.diasEstandar + motor.diasAdicionales
-                : motor.diasEstandar;
-
-            $("#tiempoPreparacion").text(
-                brida ? "Hasta " + dias + " días" : dias + " días"
-            );
-
-            const stockDisponible = brida
-                ? Math.min(motor.stock, brida.stock)
-                : motor.stock;
-
-            const disponible =
-                cantidadValida &&
-                stockDisponible >= cantidad;
-
-            $("#mensajeStock").text(
-                cantidadValida
-                    ? "Unidades disponibles: " + stockDisponible
-                    : "Ingrese una cantidad entera mayor a cero."
-            );
-
-            $("#disponibilidad")
-                .removeClass("bg-success bg-secondary")
-                .addClass(
-                    disponible ? "bg-success" : "bg-secondary"
-                )
-                .text(
-                    disponible
-                        ? "Disponible"
-                        : cantidadValida
-                            ? "Stock insuficiente"
-                            : "Cantidad inválida"
-                );
-
-            $("#carritoProducto").val(motor.id);
-
-            $("#carritoBrida").val(brida ? brida.id : 0);
-
-            $("#carritoCantidad").val(cantidad);
-
-            $("#carritoModalidad").val(entrega);
-
-            $("#btnAgregar").prop(
-                "disabled",
-                !disponible ||
-                total == null ||
-                $("#brida").prop("disabled")
-            );
-        }
-
-
-
-        $(document).ready(function() {
-
-            cargarPotencias();
-
-            $("#hp").on("change", cargarFrames);
-
-            $("#frame").on("change", actualizarMotor);
-
-            $("#brida").on("change", actualizarPrecio);
-
-            $("#cantidad").on("input change", actualizarPrecio);
-
-            $("#entrega").on("change", actualizarPrecio);
-
-        });
-
-    </script>
+    <script src="@Url.Content("~/js/configurar.js")"></script>
 }

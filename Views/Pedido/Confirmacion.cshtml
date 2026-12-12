@@ -1,0 +1,115 @@
+﻿@model int
+
+@{
+    ViewData["Title"] = "Pedido recibido";
+}
+
+<div class="rg-checkout-steps">
+
+    <div class="rg-checkout-step completed">
+        <span><i class="bi bi-check-lg"></i></span>
+        Carrito
+    </div>
+
+    <div class="rg-step-line completed"></div>
+
+    <div class="rg-checkout-step completed">
+        <span><i class="bi bi-check-lg"></i></span>
+        Finalizar compra
+    </div>
+
+    <div class="rg-step-line completed"></div>
+
+    <div class="rg-checkout-step active">
+        <span><i class="bi bi-check-lg"></i></span>
+        Confirmación
+    </div>
+
+</div>
+
+<div class="rg-confirmation">
+
+    <img src="@Url.Content("~/images/RGlogoAzul_nofondo.png")"
+         class="rg-confirmation-logo"
+         alt="R&G Motor" />
+
+    <div class="rg-confirmation-icon">
+        <i class="bi bi-check-lg"></i>
+    </div>
+
+    <h1>¡Gracias por tu pedido!</h1>
+
+    <p class="rg-confirmation-description">
+        Tu pedido ha sido registrado correctamente.
+        Nuestro equipo revisará la información proporcionada.
+    </p>
+
+    <div class="rg-confirmation-order">
+
+        <small>Número de pedido</small>
+
+        <h2>#@(Model.ToString("D6"))</h2>
+
+        <span class="rg-order-status">
+            <i class="bi bi-clock me-1"></i>
+            Pendiente de confirmación
+        </span>
+
+    </div>
+
+    <div class="rg-confirmation-next">
+
+        <h5>¿Qué sigue?</h5>
+
+        <div class="rg-next-item">
+
+            <i class="bi bi-gear"></i>
+
+            <div>
+                <strong>Revisión técnica</strong>
+                <small>
+                    Verificaremos las características
+                    de los productos solicitados.
+                </small>
+            </div>
+
+        </div>
+
+        <div class="rg-next-item">
+
+            <i class="bi bi-credit-card"></i>
+
+            <div>
+                <strong>Validación del pago</strong>
+                <small>
+                    Revisaremos el comprobante adjuntado.
+                </small>
+            </div>
+
+        </div>
+
+        <div class="rg-next-item">
+
+            <i class="bi bi-box-seam"></i>
+
+            <div>
+                <strong>Preparación del pedido</strong>
+                <small>
+                    Una vez confirmado, coordinaremos
+                    la preparación y entrega de tus productos.
+                </small>
+            </div>
+
+        </div>
+
+    </div>
+
+    <a href="@Url.Action("Catalogo", "Home")"
+       class="btn btn-primary mt-4">
+
+        Seguir explorando productos
+        <i class="bi bi-arrow-right ms-2"></i>
+
+    </a>
+
+</div>

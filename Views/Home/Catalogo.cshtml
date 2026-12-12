@@ -1,0 +1,407 @@
+﻿@model List<RGMotors.ViewModels.FamiliaCatalogoViewModel>
+
+@{
+    ViewData["Title"] = "Catálogo";
+
+    string categoriaActual = ViewBag.Categoria ?? "";
+    string ordenActual = ViewBag.Ordenar ?? "";
+    int? polosActual = ViewBag.Polos;
+
+    var categorias = ViewBag.Categorias as List<string>
+        ?? new List<string>();
+}
+
+<nav class="rg-breadcrumb">
+
+    <a href="@Url.Action("Index", "Home")">Inicio</a>
+
+    <i class="bi bi-chevron-right"></i>
+
+    <a href="@Url.Action("Catalogo", "Home")">Catálogo</a>
+
+    @if (!string.IsNullOrWhiteSpace(categoriaActual))
+    {
+        <i class="bi bi-chevron-right"></i>
+        <span>@categoriaActual</span>
+    }
+
+</nav>
+
+<section class="rg-catalog-header">
+
+    <h1>
+        @(string.IsNullOrWhiteSpace(categoriaActual)
+            ? "Catálogo de productos"
+            : categoriaActual)
+    </h1>
+
+    <p>
+        Encuentra los equipos y soluciones adecuados
+        para las necesidades de tu industria.
+    </p>
+
+</section>
+
+<div class="row g-4">
+
+    <aside class="col-lg-3">
+
+        <div class="rg-filter-panel">
+
+            <h5>Categorías</h5>
+
+            <div class="rg-filter-categories">
+
+                <a href="@Url.Action("Catalogo", "Home")"
+                   class="@(categoriaActual == "" ? "active" : "")">
+
+                    Todos los productos
+
+                </a>
+
+                @foreach (var categoria in categorias)
+                {
+                    <a href="@Url.Action("Catalogo", "Home",
+                             new { categoria = categoria })"
+                       class="@(categoriaActual == categoria
+                           ? "active" : "")">
+
+                        @categoria
+
+                    </a>
+                }
+
+            </div>
+
+            <hr />
+
+            <form id="formOrdenar"
+                  method="get"
+                  action="@Url.Action("Catalogo", "Home")">
+
+                <input type="hidden"
+                       name="categoria"
+                       value="@categoriaActual" />
+
+                <input type="hidden"
+                       name="ordenar"
+                       value="@ordenActual" />
+
+                <h5>Buscar producto</h5>
+
+                <div class="input-group mb-4">
+
+                    <input type="text"
+                           name="buscar"
+                           value="@ViewBag.Buscar"
+                           class="form-control"
+                           placeholder="Nombre o código" />
+
+                </div>
+
+                @if (string.IsNullOrWhiteSpace(categoriaActual)
+                    || categoriaActual == "Motores eléctricos")
+                {
+                    <hr />
+
+                    <h5>Número de polos</h5>
+
+                    <div class="form-check mb-2">
+
+                        <input type="radio"
+                               class="form-check-input"
+                               name="polos"
+                               id="todosPolos"
+                               value=""
+                               checked="@(polosActual == null)" />
+
+                        <label class="form-check-label"
+                               for="todosPolos">
+                            Todos
+                        </label>
+
+                    </div>
+
+                    <div class="form-check mb-2">
+
+                        <input type="radio"
+                               class="form-check-input"
+                               name="polos"
+                               id="dosPolos"
+                               value="2"
+                               checked="@(polosActual == 2)" />
+
+                        <label class="form-check-label"
+                               for="dosPolos">
+                            2 polos
+                        </label>
+
+                    </div>
+
+                    <div class="form-check mb-3">
+
+                        <input type="radio"
+                               class="form-check-input"
+                               name="polos"
+                               id="cuatroPolos"
+                               value="4"
+                               checked="@(polosActual == 4)" />
+
+                        <label class="form-check-label"
+                               for="cuatroPolos">
+                            4 polos
+                        </label>
+
+                    </div>
+                }
+
+                <button type="submit"
+                        class="btn btn-primary w-100 mt-3">
+
+                    <i class="bi bi-funnel me-2"></i>
+                    Aplicar filtros
+
+                </button>
+
+                <a href="@Url.Action("Catalogo", "Home",
+                         new { categoria = categoriaActual })"
+                   class="btn btn-outline-primary w-100 mt-2">
+
+                    Limpiar filtros
+
+                </a>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+    <div class="col-lg-9">
+
+        <div class="rg-catalog-toolbar">
+
+            <span>
+                @Model.Count productos encontrados
+            </span>
+
+            <form method="get"
+                  action="@Url.Action("Catalogo", "Home")">
+
+                <input type="hidden"
+                       name="categoria"
+                       value="@categoriaActual" />
+
+                <input type="hidden"
+                       name="buscar"
+                       value="@ViewBag.Buscar" />
+
+                <input type="hidden"
+                       name="polos"
+                       value="@polosActual" />
+
+                <select name="ordenar"
+                        class="form-select"
+                        aria-label="Ordenar productos"
+                        onchange="document.forms.namedItem('formOrdenar')?.submit()">
+
+                    <option value="">
+                        Orden predeterminado
+                    </option>
+
+                    <option value="precio_asc"
+                            selected="@(ordenActual == "precio_asc")">
+
+                        Precio: menor a mayor
+
+                    </option>
+
+                    <option value="precio_desc"
+                            selected="@(ordenActual == "precio_desc")">
+
+                        Precio: mayor a menor
+
+                    </option>
+
+                    <option value="nombre_asc"
+                            selected="@(ordenActual == "nombre_asc")">
+
+                        Nombre: A - Z
+
+                    </option>
+
+                    <option value="nombre_desc"
+                            selected="@(ordenActual == "nombre_desc")">
+
+                        Nombre: Z - A
+
+                    </option>
+
+                </select>
+
+            </form>
+
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="rg-empty-catalog">
+
+                <i class="bi bi-box-seam"></i>
+
+                <h4>No se encontraron productos</h4>
+
+                <p>
+                    Prueba seleccionando otra categoría
+                    o modificando los filtros.
+                </p>
+
+                <a href="@Url.Action("Catalogo", "Home")"
+                   class="btn btn-primary">
+
+                    Ver todos los productos
+
+                </a>
+
+            </div>
+        }
+
+        <div class="row g-4">
+
+            @foreach (var producto in Model)
+            {
+                var imagen = producto.ImagenUrl;
+
+                if (string.IsNullOrWhiteSpace(imagen))
+                {
+                    if (producto.Polos == 2)
+                    {
+                        imagen =
+                            "~/images/motor_weg_IE2_2polos.jpg";
+                    }
+                    else if (producto.Polos == 4)
+                    {
+                        imagen =
+                            "~/images/motor_weg_IE2_4polos.jpg";
+                    }
+                }
+
+                <div class="col-sm-6 col-xl-4">
+
+                    <article class="card rg-catalog-product h-100">
+
+                        <div class="rg-catalog-image">
+
+                            @if (!string.IsNullOrWhiteSpace(imagen))
+                            {
+                                <img src="@Url.Content(imagen)"
+                                     alt="@producto.Nombre"
+                                     loading="lazy" />
+                            }
+                            else
+                            {
+                                <i class="bi bi-box-seam"></i>
+                            }
+
+                        </div>
+
+                        <div class="card-body d-flex flex-column">
+
+                            <span class="rg-catalog-brand">
+                                @producto.Marca
+                            </span>
+
+                            <h3 class="rg-catalog-name">
+                                @producto.Nombre
+                            </h3>
+
+                            <p class="rg-catalog-category">
+                                @producto.Categoria
+                            </p>
+
+                            @if (producto.Polos.HasValue)
+                            {
+                                <div class="rg-catalog-specs">
+
+                                    <span>
+                                        @producto.Polos polos
+                                    </span>
+
+                                    <span>
+                                        @producto.CantidadVariantes variantes
+                                    </span>
+
+                                </div>
+                            }
+
+                            <div class="mt-auto pt-3">
+
+                                @if (producto.Polos.HasValue)
+                                {
+                                    <small class="text-muted">
+                                        Precio desde
+                                    </small>
+                                }
+
+                                <div class="rg-catalog-price">
+
+                                    @(producto.PrecioDesde.HasValue
+                                        ? "S/ " + producto.PrecioDesde.Value.ToString("N2")
+                                        : "Por confirmar")
+
+                                </div>
+
+                                <small class="text-muted">
+                                    Incluye IGV
+                                </small>
+
+                                <div class="mt-3 mb-3">
+
+                                    @if (producto.Disponible)
+                                    {
+                                        <span class="text-success small">
+
+                                            <i class="bi bi-check-circle me-1"></i>
+                                            Disponible
+
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">
+
+                                            <i class="bi bi-info-circle me-1"></i>
+                                            Sin stock
+
+                                        </span>
+                                    }
+
+                                </div>
+
+                                @if (producto.Polos.HasValue)
+                                {
+                                    <a href="@Url.Action("Configurar", "Home",
+                                             new { id = producto.IdProducto })"
+                                       class="btn btn-primary w-100">
+
+                                        Configurar motor
+
+                                        <i class="bi bi-arrow-right ms-1"></i>
+
+                                    </a>
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
