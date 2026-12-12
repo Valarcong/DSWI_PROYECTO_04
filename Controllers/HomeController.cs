@@ -1,24 +1,61 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using RGMotors.Data;
-using RGMotors.Models;
+using RGMotors.Services;
 
 namespace RGMotors.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly AppDbContext _context;
+        private readonly CatalogoService _service;
 
-        public HomeController(AppDbContext context)
+        public HomeController(CatalogoService service)
         {
-            _context = context;
+            _service = service;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(
+            string? buscar,
+            string? categoria)
         {
-            var cantidad = await _context.Set<Producto>().CountAsync();
+            ViewBag.Categorias =
+                await _service.ListarCategoriasAsync();
 
-            return Content($"Conexion correcta. Productos registrados: {cantidad}");
+            ViewBag.Buscar = buscar;
+            ViewBag.Categoria = categoria;
+
+            var productos =
+                await _service.ListarFamiliasAsync(buscar, categoria);
+
+            return View(productos);
         }
+
+        public async Task<IActionResult> Configurar(int id)
+        {
+            var variantes = await _service.ObtenerVariantesAsync(id);
+
+            if (variantes.Count == 0)
+            {
+                return NotFound();
+            }
+
+            return View(variantes);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ObtenerBridas(int idMotor)
+        {
+            var bridas = await _service.ListarBridasAsync(idMotor);
+
+            return Json(bridas.Select(b => new
+            {
+                id = b.IdProducto,
+                nombre = b.Nombre,
+                tipo = b.TipoBrida,
+                frame = b.Frame,
+                rodamiento = b.Rodamiento,
+                precio = b.PrecioVentaPen,
+                stock = b.Stock
+            }));
+        }
+
     }
 }
