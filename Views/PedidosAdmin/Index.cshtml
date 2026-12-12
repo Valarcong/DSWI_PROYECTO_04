@@ -1,0 +1,79 @@
+@using RGMotors.ViewModels
+@model RGMotors.ViewModels.PedidosAdminViewModel
+@{
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Pedidos";
+    string[] estados = ["PENDIENTE", "CONFIRMADO", "PREPARACION", "LISTO", "ENTREGADO", "RECHAZADO"];
+}
+<div class="rg-admin-heading">
+    <div><h1>Pedidos</h1><p>Consulta y revisa los pedidos registrados en la tienda.</p></div>
+</div>
+<section class="rg-admin-card mb-4">
+    <div class="rg-admin-card-heading">
+        <form method="get" action="@Url.Action("Index", "PedidosAdmin")" class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label" for="buscar">Buscar pedido</label>
+                <input class="form-control" id="buscar" name="buscar" value="@Model.Buscar" placeholder="Número, comprador, documento o correo" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="estado">Estado</label>
+                <select class="form-select" id="estado" name="estado">
+                    <option value="">Todos los estados</option>
+                    @foreach (var estado in estados)
+                    {
+                        <option value="@estado" selected="@(Model.Estado == estado)">@EstadosPedido.Pedido(estado)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button class="btn btn-primary" type="submit"><i class="bi bi-search me-1"></i> Buscar</button>
+                <a class="btn btn-outline-secondary" href="@Url.Action("Index", "PedidosAdmin")">Limpiar</a>
+            </div>
+        </form>
+    </div>
+</section>
+<section class="rg-admin-card">
+    <div class="rg-admin-card-heading"><h2>Listado de pedidos</h2><p>@Model.TotalRegistros registro(s)</p></div>
+    @if (Model.Pedidos.Count == 0)
+    {
+        <div class="rg-admin-empty"><i class="bi bi-inbox"></i><p>No se encontraron pedidos.</p></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table rg-admin-table align-middle mb-0">
+                <thead><tr><th>Pedido</th><th>Fecha</th><th>Comprador</th><th>Entrega</th><th class="text-end">Total</th><th>Estado</th><th>Pago</th><th>Acción</th></tr></thead>
+                <tbody>
+                    @foreach (var p in Model.Pedidos)
+                    {
+                        var clase = p.Estado switch { "PENDIENTE" => "pending", "RECHAZADO" => "danger", "CONFIRMADO" or "ENTREGADO" => "success", _ => "info" };
+                        var clasePago = p.Pago?.Estado switch { "VALIDADO" => "success", "RECHAZADO" => "danger", "PENDIENTE" => "pending", _ => "neutral" };
+                        <tr>
+                            <td class="fw-semibold">#@(p.IdPedido.ToString("D6"))</td>
+                            <td>@p.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@p.NombreComprador</td>
+                            <td>@(p.Entrega?.Modalidad == "ENVIO" ? "Envío" : p.Entrega?.Modalidad == "RECOJO" ? "Recojo" : "—")</td>
+                            <td class="text-end text-nowrap">@(p.TotalPen.HasValue ? "S/ " + p.TotalPen.Value.ToString("N2") : "—")</td>
+                            <td><span class="rg-admin-status @clase">@EstadosPedido.Pedido(p.Estado)</span></td>
+                            <td><span class="rg-admin-status @clasePago">@EstadosPedido.Pago(p.Pago?.Estado)</span></td>
+                            <td><a class="btn btn-outline-primary btn-sm text-nowrap" href="@Url.Action("Detalle", "PedidosAdmin", new { id = p.IdPedido })"><i class="bi bi-eye me-1"></i> Ver detalle</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <div class="rg-admin-card-heading d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <small>Página @Model.Pagina de @Model.TotalPaginas</small>
+        <div class="d-flex gap-2">
+            @if (Model.Pagina > 1)
+            {
+                <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Index", "PedidosAdmin", new { buscar = Model.Buscar, estado = Model.Estado, pagina = Model.Pagina - 1 })">Anterior</a>
+            }
+            @if (Model.Pagina < Model.TotalPaginas)
+            {
+                <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Index", "PedidosAdmin", new { buscar = Model.Buscar, estado = Model.Estado, pagina = Model.Pagina + 1 })">Siguiente</a>
+            }
+        </div>
+    </div>
+</section>

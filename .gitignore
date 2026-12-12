@@ -487,3 +487,6 @@ $RECYCLE.BIN/
 *.swp
 
 App_Data/
+bin/
+obj/
+.vs/

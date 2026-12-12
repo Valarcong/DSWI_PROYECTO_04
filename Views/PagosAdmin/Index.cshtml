@@ -1,0 +1,124 @@
+@using RGMotors.ViewModels
+@model RGMotors.ViewModels.PagosAdminViewModel
+@{
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Pagos";
+    string[] estados = ["PENDIENTE", "VALIDADO", "RECHAZADO"];
+}
+<div class="rg-admin-heading">
+    <div><h1>Pagos</h1><p>Consulta los comprobantes y el estado de los pagos registrados.</p></div>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <section class="rg-admin-card h-100 p-4">
+            <i class="bi bi-clock text-warning fs-4"></i>
+            <div class="text-muted small mt-2">Pagos pendientes</div>
+            <h2 class="mb-2 mt-1">@Model.Pendientes</h2>
+            <a class="small" href="@Url.Action("Index", "PagosAdmin", new { estado = "PENDIENTE" })">Ver pendientes</a>
+        </section>
+    </div>
+    <div class="col-md-4">
+        <section class="rg-admin-card h-100 p-4">
+            <i class="bi bi-check-circle text-success fs-4"></i>
+            <div class="text-muted small mt-2">Pagos validados</div>
+            <h2 class="mb-2 mt-1">@Model.Validados</h2>
+            <a class="small" href="@Url.Action("Index", "PagosAdmin", new { estado = "VALIDADO" })">Ver pagados</a>
+        </section>
+    </div>
+    <div class="col-md-4">
+        <section class="rg-admin-card h-100 p-4">
+            <i class="bi bi-x-circle text-danger fs-4"></i>
+            <div class="text-muted small mt-2">Pagos rechazados</div>
+            <h2 class="mb-2 mt-1">@Model.Rechazados</h2>
+            <a class="small" href="@Url.Action("Index", "PagosAdmin", new { estado = "RECHAZADO" })">Ver rechazados</a>
+        </section>
+    </div>
+</div>
+<section class="rg-admin-card mb-4">
+    <div class="rg-admin-card-heading">
+        <form method="get" action="@Url.Action("Index", "PagosAdmin")" class="row g-3 align-items-end">
+            <div class="col-xl-4 col-md-6">
+                <label class="form-label" for="buscar">Buscar pago</label>
+                <input class="form-control" id="buscar" name="buscar" value="@Model.Buscar" placeholder="Pedido, comprador, correo u operación" />
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <label class="form-label" for="estado">Estado del pago</label>
+                <select class="form-select" id="estado" name="estado">
+                    <option value="">Todos los estados</option>
+                    @foreach (var estado in estados)
+                    {
+                        <option value="@estado" selected="@(Model.Estado == estado)">@EstadosPedido.Pago(estado)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <label class="form-label" for="medio">Medio de pago</label>
+                <select class="form-select" id="medio" name="medio">
+                    <option value="">Todos los medios</option>
+                    <option value="TRANSFERENCIA" selected="@(Model.Medio == "TRANSFERENCIA")">Transferencia bancaria</option>
+                    <option value="YAPE" selected="@(Model.Medio == "YAPE")">Yape</option>
+                </select>
+            </div>
+            <div class="col-xl-2 col-md-6 d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" type="submit"><i class="bi bi-search me-1"></i> Buscar</button>
+                <a class="btn btn-outline-secondary" href="@Url.Action("Index", "PagosAdmin")">Limpiar</a>
+            </div>
+        </form>
+    </div>
+</section>
+<section class="rg-admin-card">
+    <div class="rg-admin-card-heading">
+        <h2>Listado de pagos</h2>
+        <p>@Model.TotalRegistros registro(s). Los importes corresponden al total registrado del pedido.</p>
+    </div>
+    @if (Model.Pagos.Count == 0)
+    {
+        <div class="rg-admin-empty"><i class="bi bi-inbox"></i><p>No se encontraron pagos.</p></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table rg-admin-table align-middle mb-0">
+                <thead><tr><th>Pedido</th><th>Fecha del pedido</th><th>Comprador</th><th>Medio / operación</th><th class="text-end">Total pedido</th><th>Estado del pago</th><th>Última revisión</th><th>Acciones</th></tr></thead>
+                <tbody>
+                    @foreach (var pago in Model.Pagos)
+                    {
+                        var pedido = pago.IdPedidoNavigation;
+                        var clase = pago.Estado switch { "VALIDADO" => "success", "RECHAZADO" => "danger", "PENDIENTE" => "pending", _ => "neutral" };
+                        <tr>
+                            <td class="fw-semibold">#@(pago.IdPedido.ToString("D6"))</td>
+                            <td>@pedido.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@pedido.NombreComprador</td>
+                            <td>@(pago.Medio == "TRANSFERENCIA" ? "Transferencia" : pago.Medio == "YAPE" ? "Yape" : pago.Medio)<small class="d-block text-muted">@(pago.NumeroOperacion ?? "Sin número")</small></td>
+                            <td class="text-end text-nowrap">@(pedido.TotalPen.HasValue ? "S/ " + pedido.TotalPen.Value.ToString("N2") : "—")</td>
+                            <td><span class="rg-admin-status @clase">@EstadosPedido.Pago(pago.Estado)</span></td>
+                            <td>@(pago.FechaRevision?.ToString("dd/MM/yyyy HH:mm") ?? "—")<small class="d-block text-muted">@(pago.IdUsuarioRevisionNavigation?.Nombres ?? "")</small></td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    @if (!string.IsNullOrWhiteSpace(pago.ComprobanteRuta))
+                                    {
+                                        <a class="btn btn-outline-secondary btn-sm text-nowrap" href="@Url.Action("Comprobante", "PedidosAdmin", new { id = pago.IdPedido })" target="_blank" rel="noopener noreferrer"><i class="bi bi-image me-1"></i> Comprobante</a>
+                                    }
+                                    <a class="btn btn-outline-primary btn-sm text-nowrap" href="@Url.Action("Detalle", "PedidosAdmin", new { id = pago.IdPedido })"><i class="bi bi-eye me-1"></i> @(pedido.Estado == "PENDIENTE" ? "Revisar pedido" : "Ver pedido")</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <div class="rg-admin-card-heading d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <small>Página @Model.Pagina de @Model.TotalPaginas</small>
+        <div class="d-flex gap-2">
+            @if (Model.Pagina > 1)
+            {
+                <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Index", "PagosAdmin", new { buscar = Model.Buscar, estado = Model.Estado, medio = Model.Medio, pagina = Model.Pagina - 1 })">Anterior</a>
+            }
+            @if (Model.Pagina < Model.TotalPaginas)
+            {
+                <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Index", "PagosAdmin", new { buscar = Model.Buscar, estado = Model.Estado, medio = Model.Medio, pagina = Model.Pagina + 1 })">Siguiente</a>
+            }
+        </div>
+    </div>
+</section>

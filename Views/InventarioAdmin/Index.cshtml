@@ -1,0 +1,61 @@
+@using RGMotors.ViewModels
+@model InventarioAdminViewModel
+@{
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Inventario";
+}
+<div class="rg-admin-heading">
+    <div><h1>Inventario</h1><p>Consulta las existencias de motores, bridas y demás productos.</p></div>
+    <a class="btn btn-outline-primary" href="@Url.Action("Movimientos", "InventarioAdmin")"><i class="bi bi-clock-history me-1"></i> Historial de movimientos</a>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="rg-admin-metric"><div class="rg-admin-metric-icon"><i class="bi bi-box-seam"></i></div><span class="rg-admin-metric-label">Productos activos</span><strong>@Model.Activos</strong><a class="small" href="@Url.Action("Index", new { estado = "ACTIVO" })">Ver activos</a></div></div>
+    <div class="col-md-4"><div class="rg-admin-metric"><div class="rg-admin-metric-icon"><i class="bi bi-exclamation-triangle"></i></div><span class="rg-admin-metric-label">Stock bajo</span><strong>@Model.StockBajo</strong><small>Incluye agotados (3 unidades o menos)</small><a class="small" href="@Url.Action("Index", new { estado = "ACTIVO", existencia = "BAJO" })">Ver stock bajo</a></div></div>
+    <div class="col-md-4"><div class="rg-admin-metric"><div class="rg-admin-metric-icon"><i class="bi bi-x-circle"></i></div><span class="rg-admin-metric-label">Sin stock</span><strong>@Model.SinStock</strong><a class="small" href="@Url.Action("Index", new { estado = "ACTIVO", existencia = "AGOTADO" })">Ver agotados</a></div></div>
+</div>
+<section class="rg-admin-card mb-4"><div class="rg-admin-card-heading">
+    <form method="get" action="@Url.Action("Index", "InventarioAdmin")" class="row g-3 align-items-end">
+        <div class="col-xl-4 col-md-6"><label class="form-label" for="buscar">Buscar producto</label><input class="form-control" id="buscar" name="buscar" value="@Model.Buscar" placeholder="Nombre, código o código material" /></div>
+        <div class="col-xl-2 col-md-6"><label class="form-label" for="tipo">Tipo</label><select class="form-select" id="tipo" name="tipo"><option value="">Todos</option><option value="MOTOR" selected="@(Model.Tipo == "MOTOR")">Motor</option><option value="BRIDA" selected="@(Model.Tipo == "BRIDA")">Brida</option><option value="VALVULA" selected="@(Model.Tipo == "VALVULA")">Válvula</option></select></div>
+        <div class="col-xl-2 col-md-6"><label class="form-label" for="estado">Estado</label><select class="form-select" id="estado" name="estado"><option value="ACTIVO" selected="@(Model.Estado == "ACTIVO")">Activos</option><option value="INACTIVO" selected="@(Model.Estado == "INACTIVO")">Inactivos</option><option value="TODOS" selected="@(Model.Estado == "TODOS")">Todos</option></select></div>
+        <div class="col-xl-2 col-md-6"><label class="form-label" for="existencia">Existencia</label><select class="form-select" id="existencia" name="existencia"><option value="">Todas</option><option value="DISPONIBLE" selected="@(Model.Existencia == "DISPONIBLE")">Más de 3</option><option value="BAJO" selected="@(Model.Existencia == "BAJO")">Stock bajo</option><option value="AGOTADO" selected="@(Model.Existencia == "AGOTADO")">Agotado</option></select></div>
+        <div class="col-xl-2 d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">Buscar</button><a class="btn btn-outline-secondary" href="@Url.Action("Index")">Limpiar</a></div>
+    </form>
+</div></section>
+<section class="rg-admin-card">
+    <div class="rg-admin-card-heading"><h2>Existencias por producto</h2><p>@Model.TotalRegistros registro(s). Cada variante y brida se controla por separado.</p></div>
+    @if (Model.Productos.Count == 0)
+    {
+        <div class="rg-admin-empty"><i class="bi bi-inbox"></i><p>No se encontraron productos.</p></div>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table rg-admin-table align-middle mb-0">
+            <thead><tr><th>Producto</th><th>Código material</th><th>Categoría</th><th>Tipo</th><th class="text-end">Stock</th><th>Existencia</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody>
+            @foreach (var p in Model.Productos)
+            {
+                var clase = p.Stock == 0 ? "danger" : p.Stock <= InventarioAdminViewModel.UmbralStockBajo ? "pending" : "success";
+                var etiqueta = p.Stock == 0 ? "Agotado" : p.Stock <= InventarioAdminViewModel.UmbralStockBajo ? "Stock bajo" : "Disponible";
+                <tr><td><strong>@p.Nombre</strong><small class="d-block text-muted">@p.Codigo</small></td><td>@(p.CodigoMaterial ?? "—")</td><td>@p.IdCategoriaNavigation.Nombre</td><td>@p.Tipo</td><td class="text-end fw-semibold">@p.Stock</td><td><span class="rg-admin-status @clase">@etiqueta</span></td><td><span class="rg-admin-status @(p.Activo ? "success" : "neutral")">@(p.Activo ? "Activo" : "Inactivo")</span></td><td><div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-outline-secondary btn-sm text-nowrap" href="@Url.Action("Movimientos", new { idProducto = p.IdProducto })"><i class="bi bi-clock-history"></i> Historial</a>
+                    @if (User.IsInRole("Administrador"))
+                    {
+                        <a class="btn btn-outline-primary btn-sm text-nowrap" href="@Url.Action("Ajustar", new { id = p.IdProducto })"><i class="bi bi-pencil-square"></i> Ajustar</a>
+                    }
+                </div></td></tr>
+            }
+            </tbody>
+        </table></div>
+    }
+    <div class="rg-admin-card-heading d-flex flex-wrap align-items-center justify-content-between gap-2"><small>Página @Model.Pagina de @Model.TotalPaginas</small><div class="d-flex gap-2">
+        @if (Model.Pagina > 1)
+        {
+            <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Index", new { buscar = Model.Buscar, tipo = Model.Tipo, estado = Model.Estado, existencia = Model.Existencia, pagina = Model.Pagina - 1 })">Anterior</a>
+        }
+        @if (Model.Pagina < Model.TotalPaginas)
+        {
+            <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Index", new { buscar = Model.Buscar, tipo = Model.Tipo, estado = Model.Estado, existencia = Model.Existencia, pagina = Model.Pagina + 1 })">Siguiente</a>
+        }
+    </div></div>
+</section>

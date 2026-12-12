@@ -1,0 +1,56 @@
+@model RGMotors.ViewModels.MovimientosAdminViewModel
+@{
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Movimientos de inventario";
+}
+<div class="rg-admin-heading"><div><h1>Movimientos de inventario</h1><p>@(Model.NombreProducto ?? "Historial general de entradas y salidas.")</p></div><a class="btn btn-outline-secondary" href="@Url.Action("Index")"><i class="bi bi-arrow-left me-1"></i> Volver a inventario</a></div>
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">@TempData["Mensaje"]</div>
+}
+<section class="rg-admin-card mb-4"><div class="rg-admin-card-heading">
+    <form method="get" action="@Url.Action("Movimientos")" class="row g-3 align-items-end">
+        @if (Model.IdProducto.HasValue)
+        {
+            <input type="hidden" name="idProducto" value="@Model.IdProducto" />
+        }
+        <div class="col-md-6"><label for="buscar" class="form-label">Buscar movimiento</label><input id="buscar" name="buscar" value="@Model.Buscar" class="form-control" placeholder="Producto, código, motivo o usuario" /></div>
+        <div class="col-md-3"><label for="tipo" class="form-label">Tipo de movimiento</label><select id="tipo" name="tipo" class="form-select"><option value="">Todos</option><option value="ENTRADA" selected="@(Model.Tipo == "ENTRADA")">Entrada</option><option value="SALIDA" selected="@(Model.Tipo == "SALIDA")">Salida</option></select></div>
+        <div class="col-md-3 d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">Buscar</button><a class="btn btn-outline-secondary" href="@Url.Action("Movimientos", new { idProducto = Model.IdProducto })">Limpiar</a></div>
+    </form>
+</div></section>
+<section class="rg-admin-card">
+    <div class="rg-admin-card-heading"><h2>Historial</h2><p>@Model.TotalRegistros registro(s).</p></div>
+    @if (Model.Movimientos.Count == 0)
+    {
+        <div class="rg-admin-empty"><i class="bi bi-inbox"></i><p>No se encontraron movimientos.</p></div>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table rg-admin-table align-middle mb-0"><thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Stock anterior</th><th>Stock nuevo</th><th>Motivo / pedido</th><th>Usuario</th></tr></thead><tbody>
+        @foreach (var m in Model.Movimientos)
+        {
+            <tr><td class="text-nowrap">@m.Fecha.ToString("dd/MM/yyyy HH:mm")</td><td><strong>@m.IdProductoNavigation.Nombre</strong><small class="d-block text-muted">@(m.IdProductoNavigation.CodigoMaterial ?? m.IdProductoNavigation.Codigo)</small></td><td><span class="rg-admin-status @(m.Tipo == "ENTRADA" ? "success" : "info")">@m.Tipo</span></td><td>@(m.Tipo == "ENTRADA" ? "+" : "-")@m.Cantidad</td><td>@m.StockAnterior</td><td class="fw-semibold">@m.StockNuevo</td><td>@m.Motivo
+                @if (m.IdPedido.HasValue)
+                {
+                    <a class="d-block small" href="@Url.Action("Detalle", "PedidosAdmin", new { id = m.IdPedido.Value })">Pedido #@(m.IdPedido.Value.ToString("D6"))</a>
+                }
+                else
+                {
+                    <small class="d-block text-muted">Sin pedido asociado</small>
+                }
+            </td><td>@m.IdUsuarioNavigation.Nombres</td></tr>
+        }
+        </tbody></table></div>
+    }
+    <div class="rg-admin-card-heading d-flex flex-wrap align-items-center justify-content-between gap-2"><small>Página @Model.Pagina de @Model.TotalPaginas</small><div class="d-flex gap-2">
+        @if (Model.Pagina > 1)
+        {
+            <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Movimientos", new { idProducto = Model.IdProducto, buscar = Model.Buscar, tipo = Model.Tipo, pagina = Model.Pagina - 1 })">Anterior</a>
+        }
+        @if (Model.Pagina < Model.TotalPaginas)
+        {
+            <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Movimientos", new { idProducto = Model.IdProducto, buscar = Model.Buscar, tipo = Model.Tipo, pagina = Model.Pagina + 1 })">Siguiente</a>
+        }
+    </div></div>
+</section>

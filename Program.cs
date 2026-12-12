@@ -1,22 +1,33 @@
+
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using RGMotors.Data;
 using RGMotors.Repositories;
 using RGMotors.Services;
-
-
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("cn")));
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("cn")));
 
 builder.Services.AddScoped<CatalogoRepository>();
 builder.Services.AddScoped<CatalogoService>();
+
 builder.Services.AddScoped<CarritoService>();
+
 builder.Services.AddScoped<PedidoRepository>();
 builder.Services.AddScoped<PedidoService>();
+
+builder.Services.AddScoped<UsuarioRepository>();
+builder.Services.AddScoped<UsuarioService>();
+
+builder.Services.AddScoped<PanelRepository>();
+builder.Services.AddScoped<PedidosAdminRepository>();
+builder.Services.AddScoped<PagosAdminRepository>();
+builder.Services.AddScoped<InventarioAdminRepository>();
 
 builder.Services.AddDistributedMemoryCache();
 
@@ -27,6 +38,21 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
+builder.Services
+    .AddAuthentication(
+        CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Acceso/Login";
+        options.AccessDeniedPath = "/Acceso/Denegado";
+        options.Cookie.Name = "RGMotors.Auth";
+        options.Cookie.HttpOnly = true;
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+    });
+
+builder.Services.AddAuthorization();
+
 var app = builder.Build();
 
 app.UseStaticFiles();
@@ -34,6 +60,9 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.UseSession();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",

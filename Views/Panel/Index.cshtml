@@ -1,0 +1,93 @@
+﻿@using RGMotors.ViewModels
+@model RGMotors.ViewModels.PanelViewModel
+@{
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Dashboard";
+}
+<div class="rg-admin-heading">
+    <div>
+        <h1>Dashboard</h1>
+        <p>Bienvenido, @User.Identity?.Name. Revisa el resumen de las operaciones comerciales.</p>
+    </div>
+    <span class="rg-admin-date"><i class="bi bi-calendar3 me-2"></i>@DateTime.Now.ToString("dd/MM/yyyy")</span>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="rg-admin-metric">
+            <div class="rg-admin-metric-icon"><i class="bi bi-cart3"></i></div>
+            <div class="rg-admin-metric-label">Pedidos pendientes</div>
+            <strong>@Model.PedidosPendientes</strong>
+            <small>Por confirmar</small>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="rg-admin-metric">
+            <div class="rg-admin-metric-icon"><i class="bi bi-credit-card"></i></div>
+            <div class="rg-admin-metric-label">Pagos por validar</div>
+            <strong>@Model.PagosPendientes</strong>
+            <small>De pedidos pendientes</small>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="rg-admin-metric">
+            <div class="rg-admin-metric-icon"><i class="bi bi-check2-circle"></i></div>
+            <div class="rg-admin-metric-label">Pedidos confirmados</div>
+            <strong>@Model.PedidosConfirmados</strong>
+            <small>Incluye preparación y entrega</small>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="rg-admin-metric">
+            <div class="rg-admin-metric-icon"><i class="bi bi-box-seam"></i></div>
+            <div class="rg-admin-metric-label">Stock bajo</div>
+            <strong>@Model.ProductosStockBajo</strong>
+            <small>Productos activos con 3 unidades o menos</small>
+        </div>
+    </div>
+</div>
+<section class="rg-admin-card">
+    <div class="rg-admin-card-heading">
+        <h2>Últimos pedidos</h2>
+        <p>Los cinco registros más recientes.</p>
+    </div>
+    @if (Model.UltimosPedidos.Count == 0)
+    {
+        <div class="rg-admin-empty"><i class="bi bi-inbox"></i><p>No hay pedidos registrados.</p></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table rg-admin-table align-middle mb-0">
+                <thead><tr><th>Pedido</th><th>Fecha</th><th>Comprador</th><th class="text-end">Total</th><th>Estado</th><th>Pago</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model.UltimosPedidos)
+                    {
+                        var clase = item.Estado switch
+                        {
+                            "PENDIENTE" => "pending",
+                            "CONFIRMADO" or "ENTREGADO" => "success",
+                            "RECHAZADO" => "danger",
+                            _ => "info"
+                        };
+                        var estadoTexto = EstadosPedido.Pedido(item.Estado);
+                        var clasePago = item.EstadoPago switch
+                        {
+                            "VALIDADO" => "success",
+                            "RECHAZADO" => "danger",
+                            "PENDIENTE" => "pending",
+                            _ => "neutral"
+                        };
+                        <tr>
+                            <td class="fw-semibold">#@(item.IdPedido.ToString("D6"))</td>
+                            <td>@item.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@item.NombreComprador</td>
+                            <td class="text-end">@(item.TotalPen.HasValue ? "S/ " + item.TotalPen.Value.ToString("N2") : "—")</td>
+                            <td><span class="rg-admin-status @clase">@estadoTexto</span></td>
+                            <td><span class="rg-admin-status @clasePago">@EstadosPedido.Pago(item.EstadoPago)</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
