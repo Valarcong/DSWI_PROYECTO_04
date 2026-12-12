@@ -1,0 +1,6 @@
+@RGMotors_HostAddress = http://localhost:5101
+
+GET {{RGMotors_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
