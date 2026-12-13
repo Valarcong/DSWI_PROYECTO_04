@@ -1,0 +1,55 @@
+@model RGMotors.ViewModels.CatalogosAdminViewModel
+@{
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Catálogos";
+    bool categoria = Model.Tipo == "categorias";
+    bool frame = Model.Tipo == "frames";
+    string singular = frame ? "Frame" : categoria ? "categoría" : "marca";
+}
+<div class="rg-admin-heading">
+    <div><h1>Catálogos</h1><p>Administra categorías, marcas y Frames.</p></div>
+    <a class="btn btn-primary" href="@Url.Action("Editar", new { tipo = Model.Tipo })"><i class="bi bi-plus-lg me-1"></i> @(frame ? "Nuevo" : "Nueva") @singular</a>
+</div>
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">@TempData["Mensaje"]</div>
+}
+<div class="nav nav-pills gap-2 mb-4" aria-label="Tipo de mantenimiento">
+    <a class="nav-link @(categoria ? "active" : "")" href="@Url.Action("Index", new { tipo = "categorias" })">Categorías</a>
+    <a class="nav-link @(Model.Tipo == "marcas" ? "active" : "")" href="@Url.Action("Index", new { tipo = "marcas" })">Marcas</a>
+    <a class="nav-link @(frame ? "active" : "")" href="@Url.Action("Index", new { tipo = "frames" })">Frames</a>
+</div>
+<section class="rg-admin-card mb-4"><div class="rg-admin-card-heading">
+    <form method="get" action="@Url.Action("Index")" class="row g-3 align-items-end">
+        <input type="hidden" name="tipo" value="@Model.Tipo" />
+        <div class="col-md-6"><label for="buscar" class="form-label">Buscar</label><input id="buscar" name="buscar" class="form-control" value="@Model.Buscar" placeholder="@(frame ? "Código del Frame" : "Nombre")" /></div>
+        <div class="col-md-3"><label for="estado" class="form-label">Estado</label><select id="estado" name="estado" class="form-select"><option value="">Todos</option><option value="ACTIVO" selected="@(Model.Estado == "ACTIVO")">Activo</option><option value="INACTIVO" selected="@(Model.Estado == "INACTIVO")">Inactivo</option></select></div>
+        <div class="col-md-3 d-flex gap-2"><button class="btn btn-primary" type="submit"><i class="bi bi-search me-1"></i> Buscar</button><a class="btn btn-outline-secondary" href="@Url.Action("Index", new { tipo = Model.Tipo })">Limpiar</a></div>
+    </form>
+</div></section>
+<section class="rg-admin-card">
+    <div class="rg-admin-card-heading"><h2>@(frame ? "Frames registrados" : categoria ? "Categorías registradas" : "Marcas registradas")</h2><p>@Model.TotalRegistros registro(s)</p></div>
+    <div class="table-responsive"><table class="table rg-admin-table align-middle mb-0">
+        <thead><tr><th>@(frame ? "Código" : "Nombre")</th>
+        @if (frame) { <th>Tamaño nominal</th> }
+        <th>Productos activos</th><th>Estado</th><th>Acción</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model.Registros)
+        {
+            <tr><td><strong>@item.Nombre</strong></td>
+            @if (frame) { <td>@item.TamanoNominal</td> }
+            <td>@item.ProductosActivos</td><td><span class="rg-admin-status @(item.Activo ? "success" : "neutral")">@(item.Activo ? "Activo" : "Inactivo")</span></td><td><a class="btn btn-outline-primary btn-sm" href="@Url.Action("Editar", new { tipo = Model.Tipo, id = item.Id })"><i class="bi bi-pencil-square me-1"></i> Editar</a></td></tr>
+        }
+        @if (Model.Registros.Count == 0)
+        {
+            <tr><td colspan="@(frame ? 5 : 4)" class="text-center py-4">No se encontraron registros.</td></tr>
+        }
+        </tbody>
+    </table></div>
+    <div class="rg-admin-card-heading d-flex justify-content-between align-items-center"><small>Página @Model.Pagina de @Model.TotalPaginas</small><div class="d-flex gap-2">
+        @if (Model.Pagina > 1)
+        { <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Index", new { tipo = Model.Tipo, buscar = Model.Buscar, estado = Model.Estado, pagina = Model.Pagina - 1 })">Anterior</a> }
+        @if (Model.Pagina < Model.TotalPaginas)
+        { <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Index", new { tipo = Model.Tipo, buscar = Model.Buscar, estado = Model.Estado, pagina = Model.Pagina + 1 })">Siguiente</a> }
+    </div></div>
+</section>

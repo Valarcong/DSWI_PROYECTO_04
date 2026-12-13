@@ -49,23 +49,27 @@ public class AccesoController : Controller
         }
 
         var claims = new List<Claim>
-        {
-            new Claim(
-                ClaimTypes.NameIdentifier,
-                usuario.IdUsuario.ToString()),
+{
+    new Claim(
+        ClaimTypes.NameIdentifier,
+        usuario.IdUsuario.ToString()),
 
-            new Claim(
-                ClaimTypes.Name,
-                usuario.Nombres),
+    new Claim(
+        ClaimTypes.Name,
+        usuario.Nombres),
 
-            new Claim(
-                ClaimTypes.Email,
-                usuario.Correo),
+    new Claim(
+        ClaimTypes.Email,
+        usuario.Correo),
 
-            new Claim(
-                ClaimTypes.Role,
-                usuario.IdRolNavigation.Nombre)
-        };
+    new Claim(
+        ClaimTypes.Role,
+        usuario.IdRolNavigation.Nombre),
+
+    new Claim(
+        UsuarioSesion.ClaimVersion,
+        UsuarioSesion.Version(usuario.PasswordHash))
+};
 
         var identidad = new ClaimsIdentity(
             claims,

@@ -342,6 +342,12 @@
                                     @(item.TipoBrida ?? "Sin brida")
                                 </small>
                             }
+                            @foreach (var opcion in item.Opciones)
+                            {
+                                <small>
+                                    @opcion.Nombre: @opcion.Valor @opcion.Unidad
+                                </small>
+                            }
 
                             <small>
                                 Cantidad: @item.Cantidad

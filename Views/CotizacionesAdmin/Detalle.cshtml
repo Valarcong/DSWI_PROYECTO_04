@@ -1,0 +1,68 @@
+@model RGMotors.ViewModels.CotizacionAdminDetalle
+@{
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Detalle de cotización";
+    var clase = Model.Estado == "PENDIENTE" ? "pending" : Model.Estado == "ATENDIDA" ? "success" : "neutral";
+}
+<a class="btn btn-outline-secondary btn-sm mb-3" href="@Url.Action("Index", "CotizacionesAdmin")"><i class="bi bi-arrow-left me-1"></i> Volver a cotizaciones</a>
+<div class="rg-admin-heading d-flex justify-content-between align-items-start">
+    <div><h1>Solicitud #@(Model.Id.ToString("D6"))</h1><p>Registrada el @Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</p></div>
+    <span class="rg-admin-status @clase">@Model.Estado</span>
+</div>
+@if (TempData["MensajeCotizacion"] is string mensaje) { <div class="alert alert-success">@mensaje</div> }
+@if (TempData["ErrorCotizacion"] is string error) { <div class="alert alert-danger">@error</div> }
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <section class="rg-admin-card h-100 p-4">
+            <h2 class="h5 mb-3"><i class="bi bi-person me-2"></i> Solicitante</h2>
+            <dl class="row mb-0"><dt class="col-sm-4">Nombre</dt><dd class="col-sm-8">@Model.Comprador</dd><dt class="col-sm-4">Correo</dt><dd class="col-sm-8 text-break">@Model.Correo</dd><dt class="col-sm-4">Teléfono</dt><dd class="col-sm-8">@Model.Telefono</dd></dl>
+        </section>
+    </div>
+    <div class="col-lg-6">
+        <section class="rg-admin-card h-100 p-4">
+            <h2 class="h5 mb-3"><i class="bi bi-box-seam me-2"></i> Producto solicitado</h2>
+            <dl class="row mb-0"><dt class="col-sm-4">Producto</dt><dd class="col-sm-8">@Model.Producto</dd><dt class="col-sm-4">Cantidad</dt><dd class="col-sm-8">@Model.Cantidad</dd><dt class="col-sm-4">Modalidad</dt><dd class="col-sm-8">Cotización</dd></dl>
+        </section>
+    </div>
+</div>
+<section class="rg-admin-card mb-4">
+    <div class="rg-admin-card-heading"><h2>Requerimientos técnicos</h2><p>Información registrada por el solicitante al enviar su ficha.</p></div>
+    @if (Model.Campos.Count > 0)
+    {
+        <div class="table-responsive"><table class="table rg-admin-table mb-0 align-middle"><thead><tr><th>Característica</th><th>Valor solicitado</th><th>Unidad</th></tr></thead><tbody>
+            @foreach (var campo in Model.Campos) { <tr><td>@campo.Nombre</td><td class="text-break" style="white-space:pre-wrap">@(campo.Valor ?? "No indicado")</td><td>@(campo.Unidad ?? "—")</td></tr> }
+        </tbody></table></div>
+    }
+    else { <p class="p-4 mb-0">No hay características registradas para esta solicitud.</p> }
+    <div class="p-4 border-top"><h3 class="h6">Observaciones del solicitante</h3><p class="text-break" style="white-space:pre-wrap">@Model.Requerimiento</p>
+        @if (!string.IsNullOrWhiteSpace(Model.AdjuntoRuta))
+        {
+            <a class="btn btn-outline-primary btn-sm" href="@Url.Action("Adjunto", "CotizacionesAdmin", new { id = Model.Id })"><i class="bi bi-download me-1"></i> Descargar adjunto</a>
+            <small class="d-block mt-2 text-muted">Disponible si el archivo se encuentra en este servidor.</small>
+        }
+        else { <small class="text-muted">Sin archivo adjunto.</small> }
+    </div>
+</section>
+<section class="rg-admin-card p-4">
+    <h2 class="h5 mb-3"><i class="bi bi-clipboard-check me-2"></i> Atención comercial</h2>
+    @if (Model.FechaAtencion.HasValue)
+    {
+        <div class="mb-3 small text-muted">Última atención: @Model.FechaAtencion.Value.ToString("dd/MM/yyyy HH:mm") · @(Model.UsuarioAtencion ?? "—")</div>
+    }
+    @if (Model.Estado == "CERRADA")
+    {
+        <p class="text-break" style="white-space:pre-wrap">@(Model.Respuesta ?? "Sin respuesta registrada.")</p>
+        <div class="alert alert-secondary mb-0">La solicitud está cerrada y no admite modificaciones.</div>
+    }
+    else
+    {
+        <p class="text-muted small">Elabora y envía la propuesta por correo de forma manual. Registra aquí el resultado de la atención; guardar no envía correos.</p>
+        <form method="post" action="@Url.Action("Atender", "CotizacionesAdmin")">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+            <div class="mb-3"><label for="respuesta" class="form-label">Respuesta comercial / resultado de atención *</label><textarea class="form-control" id="respuesta" name="respuesta" rows="5" maxlength="2000" required placeholder="Resumen de propuesta, precio, plazo, referencia de envío o motivo de cierre...">@Model.Respuesta</textarea><small class="text-muted">Máximo 2000 caracteres.</small></div>
+            <div class="mb-3"><label for="estado" class="form-label">Estado de la solicitud *</label><select class="form-select" id="estado" name="estado" required><option value="">Seleccionar</option><option value="ATENDIDA" selected="@(Model.Estado == "ATENDIDA")">Atendida</option><option value="CERRADA">Cerrada (sin posibilidad de edición)</option></select></div>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Guardar atención</button>
+        </form>
+    }
+</section>

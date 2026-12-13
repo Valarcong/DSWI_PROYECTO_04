@@ -1,4 +1,4 @@
-﻿@model List<RGMotors.ViewModels.FamiliaCatalogoViewModel>
+@model List<RGMotors.ViewModels.FamiliaCatalogoViewModel>
 
 @{
     ViewData["Title"] = "Catálogo";
@@ -75,8 +75,7 @@
 
             <hr />
 
-            <form id="formOrdenar"
-                  method="get"
+            <form method="get"
                   action="@Url.Action("Catalogo", "Home")">
 
                 <input type="hidden"
@@ -99,8 +98,7 @@
 
                 </div>
 
-                @if (string.IsNullOrWhiteSpace(categoriaActual)
-                    || categoriaActual == "Motores eléctricos")
+                @if (ViewBag.MostrarPolos == true)
                 {
                     <hr />
 
@@ -182,10 +180,11 @@
         <div class="rg-catalog-toolbar">
 
             <span>
-                @Model.Count productos encontrados
+                @Model.Count @(Model.Count == 1 ? "producto encontrado" : "productos encontrados")
             </span>
 
-            <form method="get"
+            <form id="formOrdenar"
+                  method="get"
                   action="@Url.Action("Catalogo", "Home")">
 
                 <input type="hidden"
@@ -274,12 +273,12 @@
 
                 if (string.IsNullOrWhiteSpace(imagen))
                 {
-                    if (producto.Polos == 2)
+                    if (producto.EsMotorVariantes && producto.Polos == 2)
                     {
                         imagen =
                             "~/images/motor_weg_IE2_2polos.jpg";
                     }
-                    else if (producto.Polos == 4)
+                    else if (producto.EsMotorVariantes && producto.Polos == 4)
                     {
                         imagen =
                             "~/images/motor_weg_IE2_4polos.jpg";
@@ -319,7 +318,7 @@
                                 @producto.Categoria
                             </p>
 
-                            @if (producto.Polos.HasValue)
+                            @if (producto.EsMotorVariantes)
                             {
                                 <div class="rg-catalog-specs">
 
@@ -335,62 +334,38 @@
                             }
 
                             <div class="mt-auto pt-3">
-
-                                @if (producto.Polos.HasValue)
+                                @if (producto.ModalidadVenta == "COTIZACION")
                                 {
-                                    <small class="text-muted">
-                                        Precio desde
-                                    </small>
+                                    <div class="rg-catalog-price">Precio a cotizar</div>
+                                    <p class="small text-muted mt-2">Fabricación especial</p>
                                 }
-
-                                <div class="rg-catalog-price">
-
-                                    @(producto.PrecioDesde.HasValue
-                                        ? "S/ " + producto.PrecioDesde.Value.ToString("N2")
-                                        : "Por confirmar")
-
-                                </div>
-
-                                <small class="text-muted">
-                                    Incluye IGV
-                                </small>
-
-                                <div class="mt-3 mb-3">
-
-                                    @if (producto.Disponible)
-                                    {
-                                        <span class="text-success small">
-
-                                            <i class="bi bi-check-circle me-1"></i>
-                                            Disponible
-
-                                        </span>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted small">
-
-                                            <i class="bi bi-info-circle me-1"></i>
-                                            Sin stock
-
-                                        </span>
-                                    }
-
-                                </div>
-
-                                @if (producto.Polos.HasValue)
+                                else
                                 {
-                                    <a href="@Url.Action("Configurar", "Home",
-                                             new { id = producto.IdProducto })"
-                                       class="btn btn-primary w-100">
-
-                                        Configurar motor
-
-                                        <i class="bi bi-arrow-right ms-1"></i>
-
-                                    </a>
+                                    @if (producto.ModalidadVenta == "CONFIGURABLE")
+                                    {
+                                        <small class="text-muted">Precio desde</small>
+                                    }
+                                    <div class="rg-catalog-price">@(producto.PrecioDesde.HasValue ? "S/ " + producto.PrecioDesde.Value.ToString("N2") : "Por confirmar")</div>
+                                    <small class="text-muted">Incluye IGV</small>
+                                    <div class="mt-3 mb-3">
+                                        @if (producto.Disponible)
+                                        {
+                                            <span class="text-success small"><i class="bi bi-check-circle me-1"></i>Disponible</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small"><i class="bi bi-info-circle me-1"></i>Sin stock</span>
+                                        }
+                                    </div>
                                 }
-
+                                @if (producto.EsMotorVariantes)
+                                {
+                                    <a href="@Url.Action("Configurar", "Home", new { id = producto.IdProducto })" class="btn btn-primary w-100">Configurar motor <i class="bi bi-arrow-right ms-1"></i></a>
+                                }
+                                else
+                                {
+                                    <a href="@Url.Action("Producto", "Home", new { id = producto.IdProducto })" class="btn btn-primary w-100">@(producto.MetodoConfiguracion == "ADICIONALES" ? "Configurar producto" : "Ver producto") <i class="bi bi-arrow-right ms-1"></i></a>
+                                }
                             </div>
 
                         </div>

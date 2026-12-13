@@ -1,0 +1,63 @@
+@model RGMotors.ViewModels.CotizacionesAdminViewModel
+@{
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Cotizaciones";
+    string[] estados = ["PENDIENTE", "ATENDIDA", "CERRADA"];
+}
+<div class="rg-admin-heading">
+    <div><h1>Cotizaciones</h1><p>Consulta y atiende las solicitudes de fabricación especial.</p></div>
+</div>
+<div class="row g-3 mb-4">
+    @foreach (var tarjeta in new[] { ("Pendientes", Model.Pendientes, "PENDIENTE", "bi-clock text-warning"), ("Atendidas", Model.Atendidas, "ATENDIDA", "bi-check-circle text-success"), ("Cerradas", Model.Cerradas, "CERRADA", "bi-folder-check text-secondary") })
+    {
+        <div class="col-md-4">
+            <section class="rg-admin-card h-100 p-4">
+                <i class="bi @tarjeta.Item4 fs-4"></i>
+                <div class="text-muted small mt-2">@tarjeta.Item1</div>
+                <h2 class="mt-1 mb-2">@tarjeta.Item2</h2>
+                <a class="small" href="@Url.Action("Index", "CotizacionesAdmin", new { estado = tarjeta.Item3 })">Ver solicitudes</a>
+            </section>
+        </div>
+    }
+</div>
+<section class="rg-admin-card mb-4">
+    <div class="rg-admin-card-heading">
+        <form method="get" action="@Url.Action("Index", "CotizacionesAdmin")" class="row g-3 align-items-end">
+            <div class="col-md-6"><label for="buscar" class="form-label">Buscar solicitud</label><input id="buscar" name="buscar" value="@Model.Buscar" maxlength="150" class="form-control" placeholder="Número, producto, comprador o correo" /></div>
+            <div class="col-md-3"><label for="estado" class="form-label">Estado</label><select id="estado" name="estado" class="form-select">
+                <option value="">Todos los estados</option>
+                @foreach (var e in estados) { <option value="@e" selected="@(Model.Estado == e)">@e</option> }
+            </select></div>
+            <div class="col-md-3 d-flex flex-wrap gap-2"><button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i> Buscar</button><a class="btn btn-outline-secondary" href="@Url.Action("Index", "CotizacionesAdmin")">Limpiar</a></div>
+        </form>
+    </div>
+</section>
+<section class="rg-admin-card">
+    <div class="rg-admin-card-heading"><h2>Listado de solicitudes</h2><p>@Model.TotalRegistros registro(s)</p></div>
+    @if (Model.Registros.Count == 0)
+    {
+        <div class="rg-admin-empty p-4"><p>No se encontraron solicitudes.</p></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table rg-admin-table align-middle mb-0">
+                <thead><tr><th>Solicitud</th><th>Fecha</th><th>Producto</th><th>Solicitante</th><th>Cantidad</th><th>Estado</th><th>Acción</th></tr></thead>
+                <tbody>
+                @foreach (var item in Model.Registros)
+                {
+                    var clase = item.Estado == "PENDIENTE" ? "pending" : item.Estado == "ATENDIDA" ? "success" : "neutral";
+                    <tr><td class="fw-semibold">#@(item.Id.ToString("D6"))</td><td>@item.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</td><td>@item.Producto</td><td>@item.Comprador<small class="d-block text-muted">@item.Correo</small></td><td>@item.Cantidad</td><td><span class="rg-admin-status @clase">@item.Estado</span></td><td><a class="btn btn-outline-primary btn-sm text-nowrap" href="@Url.Action("Detalle", "CotizacionesAdmin", new { id = item.Id })"><i class="bi bi-eye me-1"></i> Ver detalle</a></td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    <div class="p-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <small>Página @Model.Pagina de @Model.TotalPaginas</small>
+        <div class="d-flex gap-2">
+            @if (Model.Pagina > 1) { <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Index", "CotizacionesAdmin", new { buscar = Model.Buscar, estado = Model.Estado, pagina = Model.Pagina - 1 })">Anterior</a> }
+            @if (Model.Pagina < Model.TotalPaginas) { <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Index", "CotizacionesAdmin", new { buscar = Model.Buscar, estado = Model.Estado, pagina = Model.Pagina + 1 })">Siguiente</a> }
+        </div>
+    </div>
+</section>

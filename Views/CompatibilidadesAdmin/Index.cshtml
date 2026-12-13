@@ -1,0 +1,79 @@
+@model RGMotors.ViewModels.CompatibilidadesAdminViewModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Compatibilidades";
+    var motor = Model.Motor;
+    var edicion = Model.Edicion;
+    var seleccion = Model.Bridas.FirstOrDefault(b => b.Id == edicion.IdBrida);
+}
+<div class="rg-admin-heading">
+    <div><h1>Compatibilidades</h1><p>Administra las asociaciones de motores WEG y bridas.</p></div>
+    <a class="btn btn-outline-secondary" href="@Url.Action("Index", "ProductosAdmin")">Volver a productos</a>
+</div>
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">@TempData["Mensaje"]</div>
+}
+<section class="rg-admin-card mb-4"><div class="rg-admin-card-heading">
+    <form method="get" action="@Url.Action("Index")" class="row g-3 align-items-end">
+        <div class="col-lg-9"><label for="idMotor" class="form-label">Motor</label>
+            <select id="idMotor" name="idMotor" class="form-select" required>
+                <option value="">Seleccionar motor</option>
+                @foreach(var m in Model.Motores)
+                {
+                    <option value="@m.Id" selected="@(Model.IdMotor==m.Id)">@m.Nombre · @m.Codigo · Frame @m.Frame @(m.Activo ? "" : "(Inactivo)")</option>
+                }
+            </select>
+        </div>
+        <div class="col-lg-3"><button class="btn btn-primary" type="submit">Consultar motor</button></div>
+    </form>
+</div></section>
+@if(motor != null)
+{
+    <section class="rg-admin-card mb-4">
+        <div class="rg-admin-card-heading"><h2>Bridas asociadas</h2><p>@motor.Nombre · Frame @motor.Frame</p></div>
+        <div class="table-responsive"><table class="table rg-admin-table align-middle mb-0">
+            <thead><tr><th>Brida</th><th>Frame</th><th>Rodamiento</th><th>Referencia técnica</th><th>Estado</th><th>Acción</th></tr></thead>
+            <tbody>
+            @foreach(var b in Model.Bridas.Where(b=>b.Asociada))
+            {
+                <tr><td><strong>@b.Nombre</strong><small class="d-block text-muted">@b.Codigo · @b.Tipo</small></td><td>@b.Frame</td><td>@b.Rodamiento</td><td>@b.ReferenciaTecnica</td><td><span class="rg-admin-status @(b.CompatibilidadActiva ? "success" : "neutral")">@(b.CompatibilidadActiva ? "Activa" : "Inactiva")</span>
+                    @if(!b.Activo || !motor.Activo || !b.MismoFrame){<small class="d-block text-muted">No disponible para venta</small>}
+                </td><td>
+                    @if(b.MismoFrame){<a class="btn btn-outline-primary btn-sm" href="@Url.Action("Index",new{idMotor=motor.Id,idBrida=b.Id})#editar"><i class="bi bi-pencil-square me-1"></i> Editar</a>}
+                    else{<small class="text-muted">Frame diferente</small>}
+                </td></tr>
+            }
+            @if(!Model.Bridas.Any(b=>b.Asociada)){<tr><td colspan="6" class="text-center py-4">No hay asociaciones registradas.</td></tr>}
+            </tbody>
+        </table></div>
+    </section>
+    <section class="rg-admin-card mb-4" id="editar"><div class="rg-admin-card-heading">
+        <h2>@(seleccion?.Asociada == true ? "Editar compatibilidad" : "Nueva compatibilidad")</h2>
+        <p>Verifica la documentación técnica antes de activar una asociación. El mismo Frame nominal no garantiza compatibilidad.</p>
+        <form method="post" action="@Url.Action("Guardar")" class="mt-3">
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+            <input type="hidden" name="IdMotor" value="@motor.Id" />
+            <div class="mb-3"><label for="IdBrida" class="form-label">Brida</label>
+                @if(seleccion?.Asociada == true)
+                {
+                    <input type="hidden" name="IdBrida" value="@seleccion.Id" />
+                    <input id="IdBrida" class="form-control" value="@seleccion.Nombre" readonly />
+                }
+                else
+                {
+                    <select id="IdBrida" name="IdBrida" class="form-select" required>
+                        <option value="">Seleccionar brida</option>
+                        @foreach(var b in Model.Bridas.Where(b=>!b.Asociada && b.MismoFrame && b.Activo))
+                        {<option value="@b.Id" selected="@(edicion.IdBrida==b.Id)">@b.Nombre · @b.Codigo · @b.Rodamiento</option>}
+                    </select>
+                }
+            </div>
+            <div class="mb-3"><label for="ReferenciaTecnica" class="form-label">Referencia técnica</label><textarea id="ReferenciaTecnica" name="ReferenciaTecnica" class="form-control" rows="3" maxlength="500" required>@edicion.ReferenciaTecnica</textarea></div>
+            <div class="form-check mb-3"><input type="checkbox" name="Activo" id="Activo" value="true" checked="@edicion.Activo" class="form-check-input" /><input type="hidden" name="Activo" value="false" /><label for="Activo" class="form-check-label">Compatibilidad activa (verificada)</label></div>
+            <div class="d-flex gap-2"><button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Guardar cambios</button><a class="btn btn-outline-secondary" href="@Url.Action("Index",new{idMotor=motor.Id})">Cancelar</a></div>
+        </form>
+    </div></section>
+}

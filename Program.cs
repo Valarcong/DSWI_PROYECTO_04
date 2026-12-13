@@ -28,6 +28,18 @@ builder.Services.AddScoped<PanelRepository>();
 builder.Services.AddScoped<PedidosAdminRepository>();
 builder.Services.AddScoped<PagosAdminRepository>();
 builder.Services.AddScoped<InventarioAdminRepository>();
+builder.Services.AddScoped<ProductosAdminRepository>();
+builder.Services.AddScoped<CaracteristicasProductoRepository>();
+builder.Services.AddScoped<OpcionesAdminRepository>();
+builder.Services.AddScoped<CatalogosAdminRepository>();
+builder.Services.AddScoped<CompatibilidadesAdminRepository>();
+builder.Services.AddScoped<ConfiguradorOpcionesRepository>();
+builder.Services.AddScoped<CotizacionPublicaRepository>();
+builder.Services.AddScoped<CotizacionesAdminRepository>();
+builder.Services.AddScoped<UsuariosAdminRepository>();
+builder.Services.AddScoped<ConfiguracionAdminRepository>();
+builder.Services.AddScoped<ReportesAdminRepository>();
+
 
 builder.Services.AddDistributedMemoryCache();
 
@@ -49,6 +61,7 @@ builder.Services
         options.Cookie.HttpOnly = true;
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
+        options.Events.OnValidatePrincipal = UsuarioSesion.ValidarAsync;
     });
 
 builder.Services.AddAuthorization();

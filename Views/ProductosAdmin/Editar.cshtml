@@ -1,0 +1,76 @@
+@model RGMotors.ViewModels.ProductoEditarViewModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = Model.IdProducto.HasValue ? "Editar producto" : "Nuevo producto";
+}
+<div class="rg-admin-heading"><div><h1>@ViewData["Title"]</h1><p>Registra la información comercial y técnica del producto.</p></div><a class="btn btn-outline-secondary" href="@Url.Action("Index")">Volver a productos</a></div>
+<form method="post" action="@Url.Action("Editar")" id="productoForm">
+    @Html.AntiForgeryToken()
+    <input asp-for="IdProducto" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+    <section class="rg-admin-card mb-4"><div class="rg-admin-card-heading"><h2>Información general</h2><div class="row g-3 mt-1">
+        <div class="col-md-4"><label asp-for="Tipo" class="form-label">Tipo técnico</label>
+            @if (Model.IdProducto.HasValue)
+            {
+                <input asp-for="Tipo" type="hidden" /><input class="form-control" value="@Model.Tipo" disabled />
+            }
+            else
+            {
+                <select asp-for="Tipo" class="form-select" required><option value="MOTOR">Motor</option><option value="BRIDA">Brida</option><option value="VALVULA">Válvula</option><option value="GENERAL">General (otros productos)</option></select>
+            }
+        </div>
+        <div class="col-md-4"><label asp-for="ModalidadVenta" class="form-label">Modalidad de venta</label>
+            @if (Model.IdProducto.HasValue)
+            {
+                <input asp-for="ModalidadVenta" type="hidden" /><input class="form-control" value="@Model.ModalidadVenta" disabled />
+            }
+            else
+            {
+                <select asp-for="ModalidadVenta" class="form-select" required>
+                    <option value="DIRECTA">Venta directa</option>
+                    <option value="CONFIGURABLE">Configurable</option>
+                    <option value="COTIZACION">Cotización / fabricación especial</option>
+                    <option value="COMPONENTE">Componente interno</option>
+                </select>
+            }
+            <small class="text-muted">La modalidad y el método se definen al registrar el producto.</small>
+        </div>
+        <div class="col-md-4" id="campoMetodo"><label asp-for="MetodoConfiguracion" class="form-label">Método de configuración</label>
+            @if (Model.IdProducto.HasValue)
+            { <input asp-for="MetodoConfiguracion" type="hidden" /><input class="form-control" value="@Model.MetodoConfiguracion" disabled /> }
+            else
+            { <select asp-for="MetodoConfiguracion" class="form-select"><option value="NINGUNO">No aplica</option><option value="VARIANTES">Variantes WEG</option><option value="ADICIONALES">Precio base + adicionales</option></select> }
+        </div>
+        <div class="col-md-4"><label asp-for="IdCategoria" class="form-label">Categoría</label><select asp-for="IdCategoria" asp-items="Model.Categorias" class="form-select" required><option value="">Seleccionar</option></select></div>
+        <div class="col-md-4"><label asp-for="IdMarca" class="form-label">Marca</label><select asp-for="IdMarca" asp-items="Model.Marcas" class="form-select" required><option value="">Seleccionar</option></select></div>
+        <div class="col-md-6"><label asp-for="Codigo" class="form-label">Código interno</label><input asp-for="Codigo" class="form-control" maxlength="60" required /></div>
+        <div class="col-md-6"><label asp-for="CodigoMaterial" class="form-label">Código material</label><input asp-for="CodigoMaterial" class="form-control" maxlength="40" /></div>
+        <div class="col-12"><label asp-for="Nombre" class="form-label">Nombre</label><input asp-for="Nombre" class="form-control" maxlength="200" required /></div>
+        <div class="col-12"><label asp-for="Descripcion" class="form-label">Descripción y características generales</label><textarea asp-for="Descripcion" class="form-control" rows="3" maxlength="1000"></textarea></div>
+        <div class="col-12"><label asp-for="ImagenUrl" class="form-label">Ruta de imagen (opcional)</label><input asp-for="ImagenUrl" class="form-control" maxlength="500" placeholder="~/images/producto.jpg" /><small class="text-muted">Coloca previamente la imagen en wwwroot/images.</small></div>
+    </div></div></section>
+    <section id="datosTecnicos" class="rg-admin-card mb-4"><div class="rg-admin-card-heading"><h2>Características técnicas</h2><div class="row g-3 mt-1">
+        <div class="col-md-4" id="campoFrame"><label asp-for="IdFrame" class="form-label">Frame</label><select asp-for="IdFrame" asp-items="Model.Frames" class="form-select" data-required="true"><option value="">Seleccionar</option></select></div>
+        <div class="col-md-4" data-tipo="MOTOR"><label asp-for="Hp" class="form-label">Potencia (HP)</label><input asp-for="Hp" type="number" step="0.001" min="0.001" max="999999.999" class="form-control" data-required="true" /></div>
+        <div class="col-md-4" data-tipo="MOTOR"><label asp-for="Polos" class="form-label">Polos</label><select asp-for="Polos" class="form-select" data-required="true"><option value="">Seleccionar</option><option value="2">2</option><option value="4">4</option></select></div>
+        <div class="col-md-4" data-tipo="BRIDA"><label asp-for="TipoBrida" class="form-label">Tipo de brida</label><select asp-for="TipoBrida" class="form-select" data-required="true"><option value="">Seleccionar</option><option value="FF">FF</option><option value="C">C</option></select></div>
+        <div class="col-md-4" data-tipo="BRIDA"><label asp-for="Rodamiento" class="form-label">Rodamiento</label><input asp-for="Rodamiento" class="form-control" maxlength="40" data-required="true" /></div>
+    </div><small class="text-muted d-block mt-3" id="avisoTecnico">Los cambios técnicos pueden desactivar compatibilidades existentes. La línea de motores se mantiene en W22-IE2.</small></div></section>
+    <section class="rg-admin-card mb-4"><div class="rg-admin-card-heading"><h2>Precio y disponibilidad</h2><div class="row g-3 mt-1">
+        <div class="col-md-4" id="campoPrecio"><label asp-for="PrecioBase" class="form-label">Precio base</label><input asp-for="PrecioBase" type="number" step="0.00000001" min="0" max="99999999999.99999999" class="form-control" data-required="true" /></div>
+        <div class="col-md-4" id="campoMoneda"><label asp-for="MonedaBase" class="form-label">Moneda base</label><select asp-for="MonedaBase" class="form-select" required><option value="USD">USD</option><option value="PEN">PEN</option></select></div>
+        <div class="col-md-4" id="campoStock"><label class="form-label">Stock actual</label><input class="form-control" value="@Model.Stock" readonly /><small class="text-muted">Se modifica en Inventario.</small></div>
+        <div class="col-12 d-none" id="avisoCotizacion"><div class="alert alert-info mb-0">Fabricación especial: precio sujeto a evaluación, sin existencias ni compra directa. Al guardar podrás definir los campos técnicos que completará el cliente.</div></div>
+        <div class="col-12"><div class="form-check"><input asp-for="Activo" class="form-check-input" /><label asp-for="Activo" class="form-check-label">Producto activo</label></div></div>
+    </div><p class="small text-muted mt-3 mb-0">Los productos con precio establecido se muestran en soles. Las bridas son componentes internos.</p></div></section>
+    @if (Model.IdProducto.HasValue && (Model.ModalidadVenta == "COTIZACION" || Model.MetodoConfiguracion == "ADICIONALES"))
+    {
+        <a class="btn btn-outline-primary me-2" href="@Url.Action("Ficha", new { id = Model.IdProducto.Value })"><i class="bi bi-list-check"></i> @(Model.MetodoConfiguracion == "ADICIONALES" ? "Configurar características" : "Ficha técnica")</a>
+    }
+    <button class="btn btn-primary" type="submit"><i class="bi bi-floppy me-1"></i> Guardar producto</button>
+    <a class="btn btn-outline-secondary" href="@Url.Action("Index")">Cancelar</a>
+</form>
+@section Scripts {
+    <script src="@Url.Content("~/js/productos-admin.js")?v=3"></script>
+}

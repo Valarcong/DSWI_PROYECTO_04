@@ -1,0 +1,48 @@
+@model RGMotors.ViewModels.UsuariosAdminViewModel
+@{
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Usuarios";
+}
+<div class="rg-admin-heading">
+    <div><h1>Usuarios</h1><p>Administra las cuentas internas y sus permisos.</p></div>
+    <a class="btn btn-primary" href="@Url.Action("Editar")"><i class="bi bi-plus-lg me-1"></i> Nuevo usuario</a>
+</div>
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">@TempData["Mensaje"]</div>
+}
+<section class="rg-admin-card mb-4"><div class="rg-admin-card-heading">
+    <form method="get" action="@Url.Action("Index")" class="row g-3 align-items-end">
+        <div class="col-md-5"><label for="buscar" class="form-label">Buscar usuario</label><input id="buscar" name="buscar" class="form-control" value="@Model.Buscar" placeholder="Nombre o correo" /></div>
+        <div class="col-md-2"><label for="rol" class="form-label">Rol</label><select id="rol" name="rol" class="form-select"><option value="">Todos</option><option value="Administrador" selected="@(Model.Rol == "Administrador")">Administrador</option><option value="Ventas" selected="@(Model.Rol == "Ventas")">Ventas</option></select></div>
+        <div class="col-md-2"><label for="estado" class="form-label">Estado</label><select id="estado" name="estado" class="form-select"><option value="">Todos</option><option value="ACTIVO" selected="@(Model.Estado == "ACTIVO")">Activo</option><option value="INACTIVO" selected="@(Model.Estado == "INACTIVO")">Inactivo</option></select></div>
+        <div class="col-md-3 d-flex gap-2"><button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i> Buscar</button><a class="btn btn-outline-secondary" href="@Url.Action("Index")">Limpiar</a></div>
+    </form>
+</div></section>
+<section class="rg-admin-card">
+    <div class="rg-admin-card-heading"><h2>Usuarios registrados</h2><p>@Model.TotalRegistros registro(s)</p></div>
+    <div class="table-responsive"><table class="table rg-admin-table align-middle mb-0">
+        <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Fecha de registro</th><th>Estado</th><th>Acción</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model.Registros)
+        {
+            <tr>
+                <td><strong>@item.Nombres</strong></td><td>@item.Correo</td><td>@item.Rol</td><td>@item.FechaCreacion.ToString("dd/MM/yyyy")</td>
+                <td><span class="rg-admin-status @(item.Activo ? "success" : "neutral")">@(item.Activo ? "Activo" : "Inactivo")</span></td>
+                <td><a class="btn btn-outline-primary btn-sm" href="@Url.Action("Editar", new { id = item.IdUsuario })"><i class="bi bi-pencil-square me-1"></i> Editar</a></td>
+            </tr>
+        }
+        @if (Model.Registros.Count == 0)
+        { <tr><td colspan="6" class="text-center py-4">No se encontraron usuarios.</td></tr> }
+        </tbody>
+    </table></div>
+    <div class="rg-admin-card-heading d-flex justify-content-between align-items-center">
+        <small>Página @Model.Pagina de @Model.TotalPaginas</small>
+        <div class="d-flex gap-2">
+            @if (Model.Pagina > 1)
+            { <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Index", new { buscar = Model.Buscar, rol = Model.Rol, estado = Model.Estado, pagina = Model.Pagina - 1 })">Anterior</a> }
+            @if (Model.Pagina < Model.TotalPaginas)
+            { <a class="btn btn-outline-secondary btn-sm" href="@Url.Action("Index", new { buscar = Model.Buscar, rol = Model.Rol, estado = Model.Estado, pagina = Model.Pagina + 1 })">Siguiente</a> }
+        </div>
+    </div>
+</section>

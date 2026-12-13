@@ -1,0 +1,16 @@
+@model int
+@{
+    ViewData["Title"] = "Solicitud registrada";
+}
+<div class="rg-detail-info mx-auto text-center my-5" style="max-width:720px">
+    <img src="@Url.Content("~/images/RGlogoAzul_nofondo.png")" alt="R&G Motor" width="150" class="mb-4" />
+    <div class="text-success display-4 mb-3"><i class="bi bi-check-circle"></i></div>
+    <h1>¡Solicitud registrada!</h1>
+    <p>Recibimos tus requerimientos técnicos. Nuestro equipo comercial revisará la información y se comunicará contigo.</p>
+    <div class="rg-order-summary my-4">
+        <p class="mb-1">Número de solicitud</p>
+        <h2 class="rg-detail-title">#@Model.ToString("D6")</h2>
+        <span class="badge text-bg-warning">Pendiente de evaluación</span>
+    </div>
+    <a class="btn btn-primary" href="@Url.Action("Catalogo", "Home")">Seguir explorando productos</a>
+</div>

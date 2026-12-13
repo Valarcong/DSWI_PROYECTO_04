@@ -150,6 +150,18 @@ else
 
                                 </div>
                             }
+                            @if (item.Opciones.Count > 0)
+                            {
+                                <div class="rg-cart-characteristics mb-3">
+                                    @foreach (var opcion in item.Opciones)
+                                    {
+                                        <p class="mb-1">
+                                            @opcion.Nombre:
+                                            <strong>@opcion.Valor @opcion.Unidad</strong>
+                                        </p>
+                                    }
+                                </div>
+                            }
 
                             <div class="rg-cart-characteristics">
 

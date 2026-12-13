@@ -1,4 +1,4 @@
-﻿namespace RGMotors.ViewModels
+namespace RGMotors.ViewModels
 {
     public class FamiliaCatalogoViewModel
     {
@@ -12,5 +12,8 @@
         public int CantidadVariantes { get; set; }
         public bool Disponible { get; set; }
         public string? ImagenUrl { get; set; }
+        public string ModalidadVenta { get; set; } = "";
+        public string MetodoConfiguracion { get; set; } = "";
+        public bool EsMotorVariantes => ModalidadVenta == "CONFIGURABLE" && MetodoConfiguracion == "VARIANTES";
     }
 }

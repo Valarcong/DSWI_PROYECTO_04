@@ -1,0 +1,98 @@
+@model RGMotors.ViewModels.ReportesAdminViewModel
+@{
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Reportes";
+    var inventario = Model.Tipo == "inventario";
+    var ventas = Model.Tipo == "ventas";
+    string[] estados = ["PENDIENTE", "CONFIRMADO", "PREPARACION", "LISTO", "ENTREGADO", "RECHAZADO"];
+    string Etiqueta(string e) => e switch { "CONFIRMADO" => "Pendiente de entrega", "PREPARACION" => "En preparación", "LISTO" => "Listo para entrega", "ENTREGADO" => "Entregado", "RECHAZADO" => "Rechazado", _ => "Pendiente" };
+    string? Fecha(DateTime? f) => f?.ToString("yyyy-MM-dd");
+    string? PaginaUrl(int pagina) => Url.Action("Index", "ReportesAdmin", new { tipo = Model.Tipo, desde = Fecha(Model.Desde), hasta = Fecha(Model.Hasta), estado = Model.Estado, idCategoria = Model.IdCategoria, stockMaximo = Model.StockMaximo, busqueda = Model.Busqueda, pagina });
+}
+<div class="rg-admin-heading">
+    <div><h1>Reportes</h1><p>Consulta pedidos, ventas confirmadas y existencias del catálogo.</p></div>
+</div>
+<nav class="nav nav-pills gap-2 mb-4" aria-label="Tipo de reporte">
+    @foreach (var t in new[] { ("pedidos", "Pedidos"), ("ventas", "Ventas"), ("inventario", "Inventario") })
+    {
+        <a class="nav-link @(Model.Tipo == t.Item1 ? "active" : "")" href="@Url.Action("Index", "ReportesAdmin", new { tipo = t.Item1 })">@t.Item2</a>
+    }
+</nav>
+<section class="rg-admin-card mb-4">
+    <div class="rg-admin-card-heading">
+        @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+        <form method="get" action="@Url.Action("Index", "ReportesAdmin")" class="row g-3 align-items-end">
+            <input type="hidden" name="tipo" value="@Model.Tipo" />
+            @if (inventario)
+            {
+                <div class="col-md-4"><label class="form-label" for="busqueda">Buscar producto</label><input id="busqueda" name="busqueda" class="form-control" maxlength="150" value="@Model.Busqueda" placeholder="Nombre o código" /></div>
+                <div class="col-md-3"><label class="form-label" for="idCategoria">Categoría</label><select id="idCategoria" name="idCategoria" class="form-select"><option value="">Todas</option>@foreach (var c in Model.Categorias) { <option value="@c.Id" selected="@(Model.IdCategoria == c.Id)">@c.Nombre</option> }</select></div>
+                <div class="col-md-2"><label class="form-label" for="stockMaximo">Stock máximo</label><input id="stockMaximo" name="stockMaximo" type="number" min="0" step="1" class="form-control" value="@Model.StockMaximo" placeholder="Ej. 3" /></div>
+            }
+            else
+            {
+                <div class="col-md-3"><label class="form-label" for="desde">Desde</label><input id="desde" name="desde" type="date" class="form-control" value="@Fecha(Model.Desde)" /></div>
+                <div class="col-md-3"><label class="form-label" for="hasta">Hasta</label><input id="hasta" name="hasta" type="date" class="form-control" value="@Fecha(Model.Hasta)" /></div>
+                @if (!ventas)
+                {
+                    <div class="col-md-3"><label class="form-label" for="estado">Estado</label><select id="estado" name="estado" class="form-select"><option value="">Todos</option>@foreach (var e in estados) { <option value="@e" selected="@(Model.Estado == e)">@Etiqueta(e)</option> }</select></div>
+                }
+            }
+            <div class="col-md-3 d-flex gap-2"><button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i> Consultar</button><a class="btn btn-outline-secondary" href="@Url.Action("Index", "ReportesAdmin", new { tipo = Model.Tipo })">Limpiar</a></div>
+        </form>
+        <small class="text-muted d-block mt-3">@(inventario ? "Incluye componentes internos y productos inactivos; excluye fabricación especial." : ventas ? "Fecha de confirmación. Solo pedidos confirmados, en preparación, listos y entregados." : "Fecha de registro del pedido. Incluye todos los estados salvo que se aplique un filtro.")</small>
+    </div>
+</section>
+@if (ViewData.ModelState.IsValid)
+{
+    if (ventas)
+    {
+        <div class="row g-3 mb-4">
+            <div class="col-md-6"><section class="rg-admin-card p-4"><span class="text-muted">Ventas confirmadas</span><h2 class="mt-2 mb-0">@Model.TotalRegistros</h2><small>Todos los registros del filtro</small></section></div>
+            <div class="col-md-6"><section class="rg-admin-card p-4"><span class="text-muted">Importe total de ventas (incluye IGV y transporte)</span><h2 class="mt-2 mb-0">S/ @Model.TotalVentas.ToString("N2")</h2><small>Importes históricos de pedidos, no precios actuales</small></section></div>
+        </div>
+    }
+    <section class="rg-admin-card">
+        <div class="rg-admin-card-heading"><h2>@(inventario ? "Reporte de inventario" : ventas ? "Reporte de ventas" : "Reporte de pedidos")</h2><p>@Model.TotalRegistros registro(s)</p></div>
+        @if (Model.TotalRegistros == 0)
+        {
+            <div class="rg-admin-empty p-4"><i class="bi bi-inbox"></i><p>No se encontraron registros con los filtros seleccionados.</p></div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                @if (inventario)
+                {
+                    <table class="table rg-admin-table align-middle mb-0">
+                        <thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Modalidad</th><th class="text-end">Stock</th><th>Estado</th></tr></thead>
+                        <tbody>
+                            @foreach (var p in Model.Inventario)
+                            {
+                                <tr><td>@p.Codigo</td><td>@p.Nombre</td><td>@p.Categoria</td><td>@p.Modalidad</td><td class="text-end"><span class="@(p.Stock <= 3 && p.Activo ? "text-danger fw-semibold" : "")">@p.Stock</span></td><td>@(p.Activo ? "Activo" : "Inactivo")</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <table class="table rg-admin-table align-middle mb-0">
+                        <thead><tr><th>Pedido</th><th>@(ventas ? "Confirmación" : "Registro")</th><th>Comprador</th><th>Estado</th><th class="text-end">Subtotal</th><th class="text-end">Transporte</th><th class="text-end">Total</th><th>Acción</th></tr></thead>
+                        <tbody>
+                            @foreach (var p in Model.Pedidos)
+                            {
+                                <tr><td class="fw-semibold">#@(p.Id.ToString("D6"))</td><td>@p.Fecha.ToString("dd/MM/yyyy HH:mm")</td><td>@p.Comprador</td><td>@Etiqueta(p.Estado)</td><td class="text-end text-nowrap">S/ @p.Subtotal.ToString("N2")</td><td class="text-end text-nowrap">S/ @p.Envio.ToString("N2")</td><td class="text-end text-nowrap">S/ @p.Total.ToString("N2")</td><td><a class="btn btn-outline-primary btn-sm text-nowrap" href="@Url.Action("Detalle", "PedidosAdmin", new { id = p.Id })">Ver detalle</a></td></tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        }
+        <div class="rg-admin-card-heading d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <small>Página @Model.Pagina de @Model.TotalPaginas</small>
+            <div class="d-flex gap-2">
+                @if (Model.Pagina > 1) { <a class="btn btn-outline-secondary btn-sm" href="@PaginaUrl(Model.Pagina - 1)">Anterior</a> }
+                @if (Model.Pagina < Model.TotalPaginas) { <a class="btn btn-outline-secondary btn-sm" href="@PaginaUrl(Model.Pagina + 1)">Siguiente</a> }
+            </div>
+        </div>
+    </section>
+}

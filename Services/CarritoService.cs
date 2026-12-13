@@ -5,7 +5,7 @@ using RGMotors.ViewModels;
 
 namespace RGMotors.Services
 {
-    public class CarritoService
+    public partial class CarritoService
     {
         private readonly CatalogoRepository _repository;
         private const string Clave = "Carrito";

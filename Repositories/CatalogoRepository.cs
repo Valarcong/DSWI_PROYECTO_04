@@ -1,4 +1,3 @@
-﻿
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.SqlClient;
 using System.Data;
@@ -23,7 +22,9 @@ namespace RGMotors.Repositories
         {
             var consulta = _context.VwCatalogos
                 .AsNoTracking()
-                .Where(p => p.Activo && p.TipoBrida == null);
+                .Where(p => p.Activo && (p.ModalidadVenta == "DIRECTA" || p.ModalidadVenta == "CONFIGURABLE" || p.ModalidadVenta == "COTIZACION")
+                    && _context.Categorias.Any(c => c.IdCategoria == p.IdCategoria && c.Activo)
+                    && _context.Marcas.Any(m => m.IdMarca == p.IdMarca && m.Activo));
 
             if (!string.IsNullOrWhiteSpace(buscar))
             {
@@ -49,15 +50,16 @@ namespace RGMotors.Repositories
         {
             return await _context.VwCatalogos
                 .AsNoTracking()
-                .Where(p => p.Activo && p.TipoBrida == null)
+                .Where(p => p.Activo && (p.ModalidadVenta == "DIRECTA" || p.ModalidadVenta == "CONFIGURABLE" || p.ModalidadVenta == "COTIZACION")
+                    && _context.Categorias.Any(c => c.IdCategoria == p.IdCategoria && c.Activo)
+                    && _context.Marcas.Any(m => m.IdMarca == p.IdMarca && m.Activo))
                 .Select(p => p.Categoria)
                 .Distinct()
                 .OrderBy(c => c)
                 .ToListAsync();
         }
 
-        public async Task<List<VwCatalogo>> ListarBridasAsync(
-            int idMotor)
+        public async Task<List<VwCatalogo>> ListarBridasAsync(int idMotor)
         {
             return await _context.VwCatalogos
                 .FromSqlInterpolated(
@@ -74,12 +76,10 @@ namespace RGMotors.Repositories
             var parametros = new[]
             {
                 new SqlParameter("@IdProducto", idProducto),
-
                 new SqlParameter("@IdBrida", SqlDbType.Int)
                 {
                     Value = (object?)idBrida ?? DBNull.Value
                 },
-
                 new SqlParameter("@Cantidad", cantidad)
             };
 
@@ -93,14 +93,11 @@ namespace RGMotors.Repositories
             return resultado.FirstOrDefault();
         }
 
-        public async Task<List<VwCatalogo>> ObtenerPorIdsAsync(
-            List<int> ids)
+        public async Task<List<VwCatalogo>> ObtenerPorIdsAsync(List<int> ids)
         {
             return await _context.VwCatalogos
                 .AsNoTracking()
-                .Where(p =>
-                    ids.Contains(p.IdProducto) &&
-                    p.Activo)
+                .Where(p => ids.Contains(p.IdProducto) && p.Activo)
                 .ToListAsync();
         }
     }

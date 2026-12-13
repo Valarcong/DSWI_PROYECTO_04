@@ -1,0 +1,92 @@
+@model RGMotors.ViewModels.ConfiguradorOpcionesViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = Model.Nombre;
+    var cultura = CultureInfo.GetCultureInfo("es-PE");
+    var precioBase = Model.EnSoles(Model.PrecioBase).ToString("N2", cultura);
+}
+<nav class="rg-breadcrumb">
+    <a href="@Url.Action("Index", "Home")">Inicio</a><i class="bi bi-chevron-right"></i>
+    <a href="@Url.Action("Catalogo", "Home")">Catálogo</a><i class="bi bi-chevron-right"></i>
+    <a href="@Url.Action("Catalogo", "Home", new { categoria = Model.Categoria })">@Model.Categoria</a>
+    <i class="bi bi-chevron-right"></i><span>@Model.Nombre</span>
+</nav>
+<div class="row g-4 rg-product-detail">
+    <div class="col-lg-6">
+        <div class="rg-detail-image">
+            @if (!string.IsNullOrWhiteSpace(Model.ImagenUrl))
+            {
+                <img src="@Url.Content(Model.ImagenUrl)" alt="@Model.Nombre" />
+            }
+            else
+            {
+                <i class="bi bi-box-seam display-1 text-secondary"></i>
+            }
+        </div>
+        <div class="rg-detail-description">
+            <h4>Descripción del producto</h4>
+            <p>@(Model.Descripcion ?? "Selecciona las características de acuerdo con tu requerimiento.")</p>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="rg-detail-info" id="configuradorOpciones" data-producto="@Model.IdProducto"
+             data-url="@Url.Action("CalcularOpciones", "Home")">
+            <span class="rg-detail-brand">@Model.Marca | @Model.Categoria</span>
+            <h1 class="rg-detail-title">@Model.Nombre</h1>
+            <p class="text-muted">Código: @Model.Codigo</p>
+            <div class="rg-detail-price">
+                <small>Precio unitario configurado</small>
+                <h2 id="precioConfigurado">S/ @precioBase</h2>
+                <small>Incluye IGV</small>
+            </div>
+            @if (!Model.FichaCompleta)
+            {
+                <div class="alert alert-light border mt-3">Este producto aún no tiene todas sus opciones habilitadas.</div>
+            }
+            else
+            {
+                <form id="formCompraOpciones" method="post" action="@Url.Action("Agregar", "CompraOpciones")">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="idProducto" value="@Model.IdProducto" />
+                <input type="hidden" id="precioMostradoOpciones" name="precioMostrado" />
+                <hr />
+                <h5 class="rg-config-heading">1. Configura tu producto</h5>
+                @foreach (var campo in Model.Campos)
+                {
+                    <div class="mb-3">
+                        <label class="form-label" for="campo-@campo.IdCaracteristica">@campo.Nombre @(!string.IsNullOrWhiteSpace(campo.UnidadMedida) ? "(" + campo.UnidadMedida + ")" : "")</label>
+                        <select class="form-select" id="campo-@campo.IdCaracteristica" name="opciones" data-opcion required>
+                            @foreach (var opcion in campo.Opciones)
+                            {
+                                var recargo = opcion.PrecioAdicional == 0 ? "Sin recargo" : "+ S/ " + Model.EnSoles(opcion.PrecioAdicional).ToString("N2", cultura);
+                                <option value="@opcion.IdOpcion" selected="@(opcion.EsPredeterminado)">@opcion.Valor — @recargo</option>
+                            }
+                        </select>
+                    </div>
+                }
+                <hr />
+                <h5 class="rg-config-heading">2. Cantidad y entrega</h5>
+                <label for="cantidadOpciones" class="form-label">Cantidad</label>
+                <input id="cantidadOpciones" name="cantidad" type="number" class="form-control rg-quantity mb-3" min="1" max="100000" step="1" value="1" />
+                <p class="small" id="stockOpciones" aria-live="polite">Stock del equipo base: @Model.Stock</p>
+                <p class="small" id="plazoOpciones" aria-live="polite"></p>
+                <p class="text-muted small"><i class="bi bi-box-seam me-1"></i>Recojo en almacén. Las modificaciones están sujetas a revisión técnica.</p>
+                <div class="rg-order-summary mt-3" aria-live="polite">
+                    <h5>Resumen de configuración</h5>
+                    <div class="rg-summary-row"><span>Precio base con IGV</span><strong id="baseOpciones">S/ @precioBase</strong></div>
+                    <div class="rg-summary-row"><span>Adicionales con IGV</span><strong id="recargoOpciones">S/ 0.00</strong></div>
+                    <hr />
+                    <div class="rg-summary-total"><span>Total sin transporte</span><h2 id="totalOpciones">S/ @precioBase</h2></div>
+                </div>
+                <p id="errorOpciones" class="text-danger small mt-2" role="status" hidden></p>
+                <button id="btnCompraOpciones" type="submit" disabled class="btn btn-primary w-100 mt-3"><i class="bi bi-cart-plus me-2"></i>Agregar al carrito</button>
+                <p class="small text-muted mt-2 mb-0">El pedido está sujeto a revisión técnica y validación del pago.</p>
+                </form>
+            }
+            <a href="@Url.Action("Catalogo", "Home", new { categoria = Model.Categoria })" class="btn btn-outline-primary w-100 mt-3">Volver al catálogo</a>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="@Url.Content("~/js/configurar-opciones.js")"></script>
+}

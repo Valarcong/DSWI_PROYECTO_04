@@ -29,10 +29,11 @@ public class PedidosAdminController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Detalle(int id)
+    public async Task<IActionResult> Detalle(int id, [FromServices] ConfiguradorOpcionesRepository opciones)
     {
         var pedido = await _repository.ObtenerAsync(id);
         if (pedido == null) return NotFound();
+        ViewBag.Caracteristicas = await opciones.ListarHistoricasAsync(id);
         return View(pedido);
     }
 

@@ -13,6 +13,10 @@ public partial class VwCatalogo
 
     public string Tipo { get; set; } = null!;
 
+    public string ModalidadVenta { get; set; } = null!;
+
+    public string MetodoConfiguracion { get; set; } = null!;
+
     public string Nombre { get; set; } = null!;
 
     public string? Descripcion { get; set; }

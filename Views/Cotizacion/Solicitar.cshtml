@@ -1,0 +1,96 @@
+@model RGMotors.ViewModels.CotizacionPublicaViewModel
+@{
+    ViewData["Title"] = "Solicitar cotización";
+}
+<nav class="rg-breadcrumb">
+    <a href="@Url.Action("Index", "Home")">Inicio</a><i class="bi bi-chevron-right"></i>
+    <a href="@Url.Action("Catalogo", "Home", new { categoria = Model.Producto.Categoria })">@Model.Producto.Categoria</a><i class="bi bi-chevron-right"></i>
+    <span>Solicitar cotización</span>
+</nav>
+<div class="rg-cart-header">
+    <h1>Solicitar cotización</h1>
+    <p>Completa los datos técnicos de tu requerimiento. Nuestro equipo evaluará la solicitud.</p>
+</div>
+@Html.ValidationSummary(false, "", new { @class = "text-danger mb-3" })
+<div class="row g-4">
+    <div class="col-lg-4">
+        <section class="rg-detail-info">
+            @if (!string.IsNullOrWhiteSpace(Model.Producto.ImagenUrl))
+            {
+                <img class="img-fluid mb-3" src="@Url.Content(Model.Producto.ImagenUrl)" alt="@Model.Producto.Nombre" />
+            }
+            <span class="rg-detail-brand">@Model.Producto.Marca</span>
+            <h3 class="mt-2">@Model.Producto.Nombre</h3>
+            <p class="text-muted">Código: @Model.Producto.Codigo</p>
+            <h5>Precio a cotizar</h5>
+            <p>@Model.Producto.Descripcion</p>
+            <small>No se realizará ningún cobro al enviar la solicitud.</small>
+        </section>
+    </div>
+    <div class="col-lg-8">
+        @if (Model.Campos.Count == 0)
+        {
+            <div class="alert alert-info">La ficha técnica todavía no está disponible. Contacta con nuestro equipo comercial.</div>
+        }
+        else
+        {
+            <form method="post" enctype="multipart/form-data" action="@Url.Action("Solicitar", "Cotizacion")">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="IdProducto" value="@Model.IdProducto" />
+                <section class="rg-checkout-card">
+                    <h4>1. Datos del solicitante</h4>
+                    <div class="row g-3">
+                        <div class="col-12"><label class="form-label" for="NombreComprador">Nombre o razón social *</label><input class="form-control" id="NombreComprador" name="NombreComprador" value="@Model.NombreComprador" maxlength="150" required /></div>
+                        <div class="col-md-6"><label class="form-label" for="Correo">Correo electrónico *</label><input type="email" class="form-control" id="Correo" name="Correo" value="@Model.Correo" maxlength="254" required /></div>
+                        <div class="col-md-6"><label class="form-label" for="Telefono">Teléfono *</label><input type="tel" class="form-control" id="Telefono" name="Telefono" value="@Model.Telefono" maxlength="30" required /></div>
+                    </div>
+                </section>
+                <section class="rg-checkout-card">
+                    <h4>2. Requerimientos técnicos</h4>
+                    <div class="row g-3">
+                    @foreach (var c in Model.Campos)
+                    {
+                        var id = c.IdCaracteristica!.Value;
+                        var nombre = $"Respuestas[{id}]";
+                        var campo = $"campo-{id}";
+                        var valor = Model.Respuestas.GetValueOrDefault(id);
+                        <div class="col-md-6">
+                            <label for="@campo" class="form-label">@c.Nombre @(string.IsNullOrWhiteSpace(c.UnidadMedida) ? "" : $"({c.UnidadMedida})") @(c.Obligatorio ? "*" : "")</label>
+                            @if (c.TipoDato == "LISTA")
+                            {
+                                <select id="@campo" name="@nombre" class="form-select" required="@c.Obligatorio">
+                                    <option value="">Seleccionar</option>
+                                    @foreach (var opcion in (c.Opciones ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                                    {
+                                        <option value="@opcion" selected="@(valor == opcion)">@opcion</option>
+                                    }
+                                </select>
+                            }
+                            else if (c.TipoDato == "NUMERO")
+                            {
+                                <input id="@campo" name="@nombre" type="number" step="any" class="form-control" value="@valor" required="@c.Obligatorio" />
+                            }
+                            else
+                            {
+                                <input id="@campo" name="@nombre" type="text" maxlength="1000" class="form-control" value="@valor" required="@c.Obligatorio" />
+                            }
+                        </div>
+                    }
+                    </div>
+                </section>
+                <section class="rg-checkout-card">
+                    <h4>3. Información adicional</h4>
+                    <label class="form-label" for="Cantidad">Cantidad *</label>
+                    <input id="Cantidad" name="Cantidad" type="number" min="1" max="100000" step="1" value="@Model.Cantidad" class="form-control rg-quantity mb-3" required />
+                    <label class="form-label" for="Requerimiento">Observaciones adicionales (opcional)</label>
+                    <textarea id="Requerimiento" name="Requerimiento" rows="4" maxlength="2000" class="form-control mb-3">@Model.Requerimiento</textarea>
+                    <label for="Adjunto" class="form-label">Plano, imagen o ficha técnica (opcional)</label>
+                    <input id="Adjunto" name="Adjunto" type="file" accept=".jpg,.jpeg,.png,.pdf" class="form-control" />
+                    <small class="text-muted">JPG, PNG o PDF. Máximo 5 MB. Si ocurre un error, vuelve a seleccionar el adjunto.</small>
+                </section>
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-send me-2"></i>Enviar solicitud de cotización</button>
+            </form>
+        }
+        <a class="btn btn-outline-primary w-100 mt-3" href="@Url.Action("Producto", "Home", new { id = Model.IdProducto })">Volver al producto</a>
+    </div>
+</div>

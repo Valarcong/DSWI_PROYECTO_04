@@ -3,6 +3,7 @@
 @{
     Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
     ViewData["Title"] = "Detalle del pedido";
+    var caracteristicas = ViewBag.Caracteristicas as List<CaracteristicaPedidoViewModel> ?? new List<CaracteristicaPedidoViewModel>();
     var clase = Model.Estado switch { "PENDIENTE" => "pending", "RECHAZADO" => "danger", "CONFIRMADO" or "ENTREGADO" => "success", _ => "info" };
     var clasePago = Model.Pago?.Estado switch { "VALIDADO" => "success", "RECHAZADO" => "danger", "PENDIENTE" => "pending", _ => "neutral" };
 }
@@ -21,38 +22,26 @@
 }
 <div class="row g-3 mb-4">
     <div class="col-lg-6">
-        <section class="rg-admin-card h-100">
-            <div class="rg-admin-card-heading">
-                <h2><i class="bi bi-person me-2"></i> Comprador</h2>
-                <dl class="row small mb-0 mt-3">
-                    <dt class="col-sm-4">Nombre</dt>
-                    <dd class="col-sm-8">@Model.NombreComprador</dd>
-                    <dt class="col-sm-4">DNI / RUC</dt>
-                    <dd class="col-sm-8">@(Model.Documento ?? "—")</dd>
-                    <dt class="col-sm-4">Correo</dt>
-                    <dd class="col-sm-8 text-break">@Model.Correo</dd>
-                    <dt class="col-sm-4">Teléfono</dt>
-                    <dd class="col-sm-8">@Model.Telefono</dd>
-                </dl>
-            </div>
-        </section>
+        <section class="rg-admin-card h-100"><div class="rg-admin-card-heading">
+            <h2><i class="bi bi-person me-2"></i> Comprador</h2>
+            <dl class="row small mb-0 mt-3">
+                <dt class="col-sm-4">Nombre</dt><dd class="col-sm-8">@Model.NombreComprador</dd>
+                <dt class="col-sm-4">DNI / RUC</dt><dd class="col-sm-8">@(Model.Documento ?? "—")</dd>
+                <dt class="col-sm-4">Correo</dt><dd class="col-sm-8 text-break">@Model.Correo</dd>
+                <dt class="col-sm-4">Teléfono</dt><dd class="col-sm-8">@Model.Telefono</dd>
+            </dl>
+        </div></section>
     </div>
     <div class="col-lg-6">
-        <section class="rg-admin-card h-100">
-            <div class="rg-admin-card-heading">
-                <h2><i class="bi bi-truck me-2"></i> Entrega</h2>
-                <dl class="row small mb-0 mt-3">
-                    <dt class="col-sm-4">Modalidad</dt>
-                    <dd class="col-sm-8">@(Model.Entrega?.Modalidad == "ENVIO" ? "Envío a domicilio" : Model.Entrega?.Modalidad == "RECOJO" ? "Recojo en almacén" : "—")</dd>
-                    <dt class="col-sm-4">Dirección</dt>
-                    <dd class="col-sm-8 text-break">@(Model.Entrega?.Direccion ?? "—")</dd>
-                    <dt class="col-sm-4">Preparación</dt>
-                    <dd class="col-sm-8">@Model.DiasPreparacion días</dd>
-                    <dt class="col-sm-4">Fecha de entrega</dt>
-                    <dd class="col-sm-8">@(Model.Entrega?.FechaEntrega?.ToString("dd/MM/yyyy HH:mm") ?? "—")</dd>
-                </dl>
-            </div>
-        </section>
+        <section class="rg-admin-card h-100"><div class="rg-admin-card-heading">
+            <h2><i class="bi bi-truck me-2"></i> Entrega</h2>
+            <dl class="row small mb-0 mt-3">
+                <dt class="col-sm-4">Modalidad</dt><dd class="col-sm-8">@(Model.Entrega?.Modalidad == "ENVIO" ? "Envío a domicilio" : Model.Entrega?.Modalidad == "RECOJO" ? "Recojo en almacén" : "—")</dd>
+                <dt class="col-sm-4">Dirección</dt><dd class="col-sm-8 text-break">@(Model.Entrega?.Direccion ?? "—")</dd>
+                <dt class="col-sm-4">Preparación</dt><dd class="col-sm-8">@Model.DiasPreparacion días</dd>
+                <dt class="col-sm-4">Fecha de entrega</dt><dd class="col-sm-8">@(Model.Entrega?.FechaEntrega?.ToString("dd/MM/yyyy HH:mm") ?? "—")</dd>
+            </dl>
+        </div></section>
     </div>
 </div>
 <section class="rg-admin-card mb-4">
@@ -61,75 +50,65 @@
         <table class="table rg-admin-table align-middle mb-0">
             <thead><tr><th>Producto</th><th>Configuración</th><th>Brida</th><th class="text-end">Cantidad</th><th class="text-end">Motor / producto unitario</th><th class="text-end">Brida unitaria</th><th class="text-end">Importe línea</th></tr></thead>
             <tbody>
-                @foreach (var d in Model.DetallePedidos.OrderBy(d => d.Linea))
-                {
-                    var brida = d.DetallePedidoComponente;
-                    var precioProducto = d.PrecioUnitarioPen - (brida?.PrecioUnitarioPen ?? 0m);
-                    var importe = d.ImportePen ?? d.Cantidad * d.PrecioUnitarioPen;
-                    <tr>
-                        <td><strong>@d.NombreProducto</strong><br /><small class="text-muted">@d.CodigoProducto</small></td>
-                        <td>@if (d.Hp.HasValue) {
-                            <span>@d.Hp.Value.ToString("0.###") HP · @d.Polos polos · Frame @d.Frame</span>
-                        } else
+            @foreach (var d in Model.DetallePedidos.OrderBy(d => d.Linea))
+            {
+                var brida = d.DetallePedidoComponente;
+                var precioProducto = d.PrecioUnitarioPen - (brida?.PrecioUnitarioPen ?? 0m);
+                var importe = d.ImportePen ?? d.Cantidad * d.PrecioUnitarioPen;
+                <tr>
+                    <td><strong>@d.NombreProducto</strong><br /><small class="text-muted">@d.CodigoProducto</small></td>
+                    <td>
+                        @if (d.Hp.HasValue)
                         {
-
+                            <span>@d.Hp.Value.ToString("0.###") HP · @d.Polos polos · Frame @d.Frame</span>
+                        }
+                        else if (!caracteristicas.Any(c => c.IdDetalle == d.IdDetalle))
+                        {
                             <span>—</span>
                         }
+                        @foreach (var c in caracteristicas.Where(c => c.IdDetalle == d.IdDetalle))
+                        {
+                            <div class="small"><strong>@c.Nombre:</strong> @c.Valor @c.Unidad</div>
+                            <div class="small text-muted">Recargo: @c.Moneda @c.Recargo.ToString("N2")</div>
+                        }
                     </td>
-                    <td>@if (brida != null) {
-                        <span>@brida.TipoBrida · @brida.Rodamiento</span><br /><small class="text-muted">@brida.CodigoBrida</small>
-                    } else
-                    {
-
-                        <span>Sin brida</span>
-                    }
-                </td>
-                <td class="text-end">@d.Cantidad</td>
-                <td class="text-end text-nowrap">S/ @precioProducto.ToString("N2")</td>
-                <td class="text-end text-nowrap">@(brida == null ? "—" : "S/ " + brida.PrecioUnitarioPen.ToString("N2"))</td>
-                <td class="text-end text-nowrap">S/ @importe.ToString("N2")</td>
-            </tr>
-        }
-    </tbody>
-</table>
-</div>
+                    <td>@if (brida != null) { <span>@brida.TipoBrida · @brida.Rodamiento</span><br /><small class="text-muted">@brida.CodigoBrida</small> } else { <span>Sin brida</span> }</td>
+                    <td class="text-end">@d.Cantidad</td><td class="text-end text-nowrap">S/ @precioProducto.ToString("N2")</td>
+                    <td class="text-end text-nowrap">@(brida == null ? "—" : "S/ " + brida.PrecioUnitarioPen.ToString("N2"))</td>
+                    <td class="text-end text-nowrap">S/ @importe.ToString("N2")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
 </section>
 <div class="row g-3 mb-4">
     <div class="col-lg-7">
-        <section class="rg-admin-card h-100">
-            <div class="rg-admin-card-heading">
-                <h2><i class="bi bi-credit-card me-2"></i> Pago y revisión técnica</h2>
-                <dl class="row small mt-3">
-                    <dt class="col-sm-5">Medio de pago</dt>
-                    <dd class="col-sm-7">@(Model.Pago?.Medio ?? "—")</dd>
-                    <dt class="col-sm-5">Número de operación</dt>
-                    <dd class="col-sm-7">@(Model.Pago?.NumeroOperacion ?? "—")</dd>
-                    <dt class="col-sm-5">Estado del pago</dt>
-                    <dd class="col-sm-7"><span class="rg-admin-status @clasePago">@EstadosPedido.Pago(Model.Pago?.Estado)</span></dd>
-                    <dt class="col-sm-5">Revisión técnica</dt>
-                    <dd class="col-sm-7">@(Model.RevisionTecnica ? "Aprobada" : "Pendiente")</dd>
-                    <dt class="col-sm-5">Observaciones</dt>
-                    <dd class="col-sm-7 text-break">@(Model.Observaciones ?? "Sin observaciones")</dd>
-                </dl>
-                @if (!string.IsNullOrWhiteSpace(Model.Pago?.ComprobanteRuta))
-                {
-                    <a class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener noreferrer" href="@Url.Action("Comprobante", "PedidosAdmin", new { id = Model.IdPedido })"><i class="bi bi-image me-1"></i> Ver comprobante</a>
-                    <small class="text-muted d-block mt-2">Disponible si el archivo se encuentra en este servidor.</small>
-                }
-            </div>
-        </section>
+        <section class="rg-admin-card h-100"><div class="rg-admin-card-heading">
+            <h2><i class="bi bi-credit-card me-2"></i> Pago y revisión técnica</h2>
+            <dl class="row small mt-3">
+                <dt class="col-sm-5">Medio de pago</dt><dd class="col-sm-7">@(Model.Pago?.Medio ?? "—")</dd>
+                <dt class="col-sm-5">Número de operación</dt><dd class="col-sm-7">@(Model.Pago?.NumeroOperacion ?? "—")</dd>
+                <dt class="col-sm-5">Estado del pago</dt><dd class="col-sm-7"><span class="rg-admin-status @clasePago">@EstadosPedido.Pago(Model.Pago?.Estado)</span></dd>
+                <dt class="col-sm-5">Revisión técnica</dt><dd class="col-sm-7">@(Model.RevisionTecnica ? "Aprobada" : "Pendiente")</dd>
+                <dt class="col-sm-5">Observaciones</dt><dd class="col-sm-7 text-break">@(Model.Observaciones ?? "Sin observaciones")</dd>
+            </dl>
+            @if (!string.IsNullOrWhiteSpace(Model.Pago?.ComprobanteRuta))
+            {
+                <a class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener noreferrer" href="@Url.Action("Comprobante", "PedidosAdmin", new { id = Model.IdPedido })"><i class="bi bi-image me-1"></i> Ver comprobante</a>
+                <small class="text-muted d-block mt-2">Disponible si el archivo se encuentra en este servidor.</small>
+            }
+        </div></section>
     </div>
     <div class="col-lg-5">
-        <section class="rg-admin-card h-100">
-            <div class="rg-admin-card-heading">
-                <h2>Resumen económico</h2>
-                <div class="d-flex justify-content-between mt-4"><span>Subtotal</span><strong>S/ @Model.SubtotalPen.ToString("N2")</strong></div>
-                <div class="d-flex justify-content-between mt-3"><span>Transporte</span><strong>S/ @Model.EnvioPen.ToString("N2")</strong></div>
-                <hr />
-                <div class="d-flex justify-content-between align-items-center"><span>Total registrado</span><strong class="fs-4">@(Model.TotalPen.HasValue ? "S/ " + Model.TotalPen.Value.ToString("N2") : "—")</strong></div>
-                <small class="text-muted d-block mt-2">Importes históricos del pedido; no se recalculan con precios actuales.</small>
-            </div>
-        </section>
+        <section class="rg-admin-card h-100"><div class="rg-admin-card-heading">
+            <h2>Resumen económico</h2>
+            <div class="d-flex justify-content-between mt-4"><span>Subtotal</span><strong>S/ @Model.SubtotalPen.ToString("N2")</strong></div>
+            <div class="d-flex justify-content-between mt-3"><span>Transporte</span><strong>S/ @Model.EnvioPen.ToString("N2")</strong></div>
+            <hr />
+            <div class="d-flex justify-content-between align-items-center"><span>Total registrado</span><strong class="fs-4">@(Model.TotalPen.HasValue ? "S/ " + Model.TotalPen.Value.ToString("N2") : "—")</strong></div>
+            <small class="text-muted d-block mt-2">Importes históricos del pedido; no se recalculan con precios actuales.</small>
+        </div></section>
     </div>
 </div>
 

@@ -30,7 +30,7 @@ public class PanelRepository
                  p.Estado == "LISTO" || p.Estado == "ENTREGADO"));
 
         model.ProductosStockBajo = await _context.Productos
-            .CountAsync(p => p.Activo && p.Stock <= 3);
+            .CountAsync(p => p.Activo && p.ModalidadVenta != "COTIZACION" && p.Stock <= 3);
 
         model.UltimosPedidos = await _context.Pedidos
             .AsNoTracking()

@@ -1,0 +1,88 @@
+@model RGMotors.ViewModels.ParametrosAdminViewModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Configuración comercial";
+}
+<div class="rg-admin-heading">
+    <div><h1>Configuración comercial</h1><p>Administra los parámetros de precios, preparación y transporte.</p></div>
+</div>
+@if (TempData["MensajeConfiguracion"] != null)
+{
+    <div class="alert alert-success">@TempData["MensajeConfiguracion"]</div>
+}
+<form method="post" action="@Url.Action("GuardarParametros", "ConfiguracionAdmin")">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+    <section class="rg-admin-card mb-4">
+        <div class="rg-admin-card-heading"><h2>Parámetros comerciales</h2><p>Los cambios se aplican a nuevas compras, no a pedidos registrados.</p></div>
+        <div class="p-4">
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label asp-for="TipoCambio" class="form-label">Tipo de cambio (PEN por USD)</label>
+                    <input asp-for="TipoCambio" type="text" inputmode="decimal" maxlength="10" class="form-control" required />
+                    <span asp-validation-for="TipoCambio" class="text-danger small"></span>
+                    <small class="text-muted">Hasta cuatro decimales.</small>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="MargenComercial" class="form-label">Margen comercial (%)</label>
+                    <input asp-for="MargenComercial" type="text" inputmode="decimal" maxlength="6" class="form-control" required />
+                    <span asp-validation-for="MargenComercial" class="text-danger small"></span>
+                    <small class="text-muted">Recargo sobre el costo base convertido.</small>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="IGV" class="form-label">IGV (%)</label>
+                    <input asp-for="IGV" type="text" inputmode="decimal" maxlength="6" class="form-control" required />
+                    <span asp-validation-for="IGV" class="text-danger small"></span>
+                </div>
+            </div>
+            <hr />
+            <h5 class="mb-3">Plazos de preparación</h5>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="DiasEstandar" class="form-label">Preparación estándar (días)</label>
+                    <input asp-for="DiasEstandar" type="number" min="0" step="1" class="form-control" required />
+                    <span asp-validation-for="DiasEstandar" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="DiasAdicionales" class="form-label">Días adicionales por personalización</label>
+                    <input asp-for="DiasAdicionales" type="number" min="0" step="1" class="form-control" required />
+                    <span asp-validation-for="DiasAdicionales" class="text-danger small"></span>
+                    <small class="text-muted">Se suman a la preparación estándar cuando corresponde.</small>
+                </div>
+            </div>
+            <div class="d-flex align-items-center flex-wrap gap-3">
+                <button class="btn btn-primary" type="submit"><i class="bi bi-save me-1"></i> Guardar parámetros</button>
+                <small class="text-muted">Última actualización: @Model.FechaActualizacion.ToString("dd/MM/yyyy HH:mm")</small>
+            </div>
+        </div>
+    </section>
+</form>
+<section class="rg-admin-card mb-4">
+    <div class="rg-admin-card-heading"><h2>Tarifas de transporte por Frame</h2><p>Importe en soles por unidad. Los motores de 100 HP o más solo admiten recojo, independientemente de la tarifa.</p></div>
+    <div class="table-responsive">
+        <table class="table rg-admin-table mb-0 align-middle">
+            <thead><tr><th>Frame</th><th>Tamaño nominal</th><th>Modalidad permitida</th><th>Tarifa por unidad</th><th>Acción</th></tr></thead>
+            <tbody>
+            @foreach (var t in Model.Tarifas)
+            {
+                <tr>
+                    <td class="fw-semibold">@t.Codigo</td>
+                    <td>@t.TamanoNominal</td>
+                    <td>
+                        @if (t.PermiteEnvio) { <span class="badge text-bg-success">Envío y recojo</span> }
+                        else { <span class="badge text-bg-secondary">Solo recojo</span> }
+                        @if (!t.Configurada) { <small class="d-block text-muted mt-1">Sin tarifa configurada</small> }
+                    </td>
+                    <td>@(t.PermiteEnvio ? "S/ " + t.TarifaPEN : "—")</td>
+                    <td><a href="@Url.Action("EditarTarifa", "ConfiguracionAdmin", new { id = t.IdFrame })" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil me-1"></i> Editar</a></td>
+                </tr>
+            }
+            @if (Model.Tarifas.Count == 0)
+            {
+                <tr><td colspan="5" class="text-center text-muted py-4">No hay Frames activos.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>

@@ -23,11 +23,11 @@ public class InventarioAdminRepository
         tipo = tipo?.Trim().ToUpperInvariant() ?? "";
         estado = estado?.Trim().ToUpperInvariant() ?? "ACTIVO";
         existencia = existencia?.Trim().ToUpperInvariant() ?? "";
-        if (tipo is not ("MOTOR" or "BRIDA" or "VALVULA")) tipo = "";
+        if (tipo is not ("MOTOR" or "BRIDA" or "VALVULA" or "GENERAL")) tipo = "";
         if (estado is not ("ACTIVO" or "INACTIVO" or "TODOS")) estado = "ACTIVO";
         if (existencia is not ("BAJO" or "AGOTADO" or "DISPONIBLE")) existencia = "";
 
-        var baseConsulta = _context.Productos.AsNoTracking();
+        var baseConsulta = _context.Productos.AsNoTracking().Where(p => p.ModalidadVenta != "COTIZACION");
         var activos = baseConsulta.Where(p => p.Activo);
         var modelo = new InventarioAdminViewModel
         {
@@ -58,7 +58,7 @@ public class InventarioAdminRepository
     }
 
     public Task<Producto?> ObtenerAsync(int id) => _context.Productos.AsNoTracking()
-        .FirstOrDefaultAsync(p => p.IdProducto == id);
+        .FirstOrDefaultAsync(p => p.IdProducto == id && p.ModalidadVenta != "COTIZACION");
 
     public async Task<MovimientosAdminViewModel> MovimientosAsync(int? idProducto, string? buscar,
         string? tipo, int pagina)

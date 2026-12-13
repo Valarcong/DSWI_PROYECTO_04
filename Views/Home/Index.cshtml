@@ -1,120 +1,53 @@
-﻿@{
+@model List<RGMotors.ViewModels.FamiliaCatalogoViewModel>
+@{
     ViewData["Title"] = "Inicio";
+    var categorias = Model.GroupBy(p => p.Categoria).OrderBy(g => g.Key);
 }
-
 <section class="rg-home-hero">
-
     <div class="container">
-
         <div class="row align-items-center g-4">
-
             <div class="col-lg-6">
-
-                <span class="rg-hero-label">
-                    EQUIPOS PARA TU INDUSTRIA
-                </span>
-
-                <h1>
-                    Potencia y confiabilidad para tu industria
-                </h1>
-
-                <p>
-                    Encuentra equipos industriales y electromecánicos
-                    para diferentes aplicaciones y configura la solución
-                    adecuada para tu operación.
-                </p>
-
-                <a href="@Url.Action("Catalogo", "Home")"
-                   class="btn rg-btn-orange">
-
-                    Explorar productos
-                    <i class="bi bi-arrow-right ms-2"></i>
-
-                </a>
-
+                <span class="rg-hero-label">EQUIPOS PARA TU INDUSTRIA</span>
+                <h1>Potencia y confiabilidad para tu industria</h1>
+                <p>Encuentra equipos industriales y electromecánicos para diferentes aplicaciones y configura la solución adecuada para tu operación.</p>
+                <a href="@Url.Action("Catalogo", "Home")" class="btn rg-btn-orange">Explorar productos <i class="bi bi-arrow-right ms-2"></i></a>
             </div>
-
             <div class="col-lg-6 text-center">
-
-                <img src="@Url.Content("~/images/RGLogoBlanco_nofondo.png")"
-                     class="rg-hero-logo"
-                     alt="R&G Motor" />
-
+                <img src="@Url.Content("~/images/RGLogoBlanco_nofondo.png")" class="rg-hero-logo" alt="R&G Motor" />
             </div>
-
         </div>
-
     </div>
-
 </section>
-
 <section class="rg-home-categories">
-
     <div class="container">
-
         <div class="text-center mb-5">
-
             <h2>Explora nuestras categorías</h2>
-
-            <p class="text-muted">
-                Encuentra los equipos que necesitas para tu industria.
-            </p>
-
+            <p class="text-muted">Encuentra los equipos que necesitas para tu industria.</p>
         </div>
-
         <div class="row g-4 justify-content-center">
-
-            <div class="col-md-6 col-lg-4">
-
-                <a href="@Url.Action("Catalogo", "Home",
-                         new { categoria = "Motores eléctricos" })"
-                   class="rg-category-tile">
-
-                    <div class="rg-category-image">
-
-                        <img src="@Url.Content("~/images/motor_weg_IE2_2polos.jpg")"
-                             alt="Motores eléctricos" />
-
-                    </div>
-
-                    <div class="rg-category-name">
-
-                        <h4>Motores eléctricos</h4>
-
-                        <i class="bi bi-arrow-right"></i>
-
-                    </div>
-
-                </a>
-
-            </div>
-
-            <div class="col-md-6 col-lg-4">
-
-                <a href="@Url.Action("Catalogo", "Home",
-                         new { categoria = "Válvulas" })"
-                   class="rg-category-tile">
-
-                    <div class="rg-category-image">
-
-                        <i class="bi bi-tools rg-category-placeholder"></i>
-
-                    </div>
-
-                    <div class="rg-category-name">
-
-                        <h4>Válvulas</h4>
-
-                        <i class="bi bi-arrow-right"></i>
-
-                    </div>
-
-                </a>
-
-            </div>
-
+            @foreach (var categoria in categorias)
+            {
+                var imagen = categoria.FirstOrDefault(p => !string.IsNullOrWhiteSpace(p.ImagenUrl))?.ImagenUrl;
+                if (string.IsNullOrWhiteSpace(imagen) && categoria.Any(p => p.EsMotorVariantes))
+                {
+                    imagen = "~/images/motor_weg_IE2_2polos.jpg";
+                }
+                <div class="col-md-6 col-lg-4">
+                    <a href="@Url.Action("Catalogo", "Home", new { categoria = categoria.Key })" class="rg-category-tile">
+                        <div class="rg-category-image">
+                            @if (!string.IsNullOrWhiteSpace(imagen))
+                            {
+                                <img src="@Url.Content(imagen)" alt="@categoria.Key" />
+                            }
+                            else
+                            {
+                                <i class="bi bi-tools rg-category-placeholder"></i>
+                            }
+                        </div>
+                        <div class="rg-category-name"><h4>@categoria.Key</h4><i class="bi bi-arrow-right"></i></div>
+                    </a>
+                </div>
+            }
         </div>
-
     </div>
-
 </section>
